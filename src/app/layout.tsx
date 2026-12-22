@@ -1,6 +1,10 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { Sora } from 'next/font/google';
+import { Sora, Inter } from 'next/font/google';
+import { cn } from '@/lib/utils';
+
+const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
+
 const sora = Sora({ subsets: ['latin'] });
 const title = 'CourtSide | Book Badminton Courts Online';
 const description =
@@ -39,7 +43,9 @@ export default function RootLayout({
     children,
 }: Readonly<{ children: React.ReactNode }>) {
     return (
-        <html lang="en" className={sora.className}>
+        <html
+            lang="en"
+            className={cn(sora.className, 'font-sans', inter.variable)}>
             <body>{children}</body>
         </html>
     );
