@@ -9,6 +9,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
+function dashboardForRole(role: unknown) {
+    return role === 'admin' || role === 'provider' || role === 'player' ? role : 'player';
+}
+
 function Field({
     id,
     label,
@@ -46,7 +50,7 @@ export function LoginForm() {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
         setIsSubmitting(true);
-        const { error } = await authClient.signIn.email({
+        const { data, error } = await authClient.signIn.email({
             email: String(form.get('email')),
             password: String(form.get('password')),
             rememberMe: true,
@@ -58,7 +62,8 @@ export function LoginForm() {
             return;
         }
         toast.success('Welcome back.');
-        router.push('/');
+        const role = (data?.user as { role?: unknown } | undefined)?.role;
+        router.replace(`/dashboard/${dashboardForRole(role)}`);
         router.refresh();
     }
 
@@ -107,7 +112,7 @@ export function RegistrationForm() {
             return;
         }
         setIsSubmitting(true);
-        const { error } = await authClient.signUp.email({
+        const { data, error } = await authClient.signUp.email({
             name: String(form.get('name')),
             email: String(form.get('email')),
             password,
@@ -119,7 +124,8 @@ export function RegistrationForm() {
             return;
         }
         toast.success('Account created successfully.');
-        router.push('/');
+        const role = (data?.user as { role?: unknown } | undefined)?.role;
+        router.replace(`/dashboard/${dashboardForRole(role)}`);
         router.refresh();
     }
 

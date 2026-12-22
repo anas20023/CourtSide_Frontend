@@ -11,6 +11,7 @@ datasource db {
 
 enum Role {
   user
+  player
   provider
   admin
 }
@@ -114,7 +115,7 @@ model User {
   email         String    @unique
   emailVerified Boolean   @default(false)
   image         String?
-  role          Role      @default(user)
+  role          Role      @default(player)
   banned        Boolean   @default(false)
   banReason     String?
   banExpires    DateTime?

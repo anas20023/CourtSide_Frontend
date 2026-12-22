@@ -3,12 +3,15 @@
 import { LogIn, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import toast from 'react-hot-toast';
+import { authClient } from '@/lib/auth-client';
 import { Brand } from './brand';
 
 export function Navbar() {
     const [menuOpen, setMenuOpen] = useState(false);
-    const [isLoggedIn] = useState(false);
+    const { data: session, isPending } = authClient.useSession();
+    const user = session?.user;
+    const role = user?.role === 'admin' || user?.role === 'provider' || user?.role === 'player' ? user.role : 'player';
+    const initials = user?.name?.trim().slice(0, 2).toUpperCase() || 'US';
     const closeMenu = () => setMenuOpen(false);
     return (
         <header className="border-b border-border bg-background">
@@ -39,18 +42,19 @@ export function Navbar() {
                         Contact
                     </Link>
                     <div className="mt-2 flex items-center justify-end gap-2 border-t border-border pt-3 sm:mt-0 sm:border-0 sm:pt-0">
-                        {isLoggedIn ? (
-                            <button
-                                className="grid size-10 place-items-center rounded-full bg-lime text-xs font-extrabold text-foreground"
-                                type="button"
-                                onClick={() =>
-                                    toast('Your profile is coming soon.')
-                                }
-                                aria-label="Open account menu">
-                                AK
-                            </button>
+                        {user ? (
+                            <Link
+                                className="grid size-10 place-items-center overflow-hidden rounded-full bg-lime text-xs font-extrabold text-foreground transition hover:-translate-y-0.5"
+                                href={`/dashboard/${role}`}
+                                onClick={closeMenu}
+                                aria-label={`Open ${role} dashboard`}>
+                                {user.image ? (
+                                    <span className="size-full bg-cover bg-center" role="img" aria-label={`${user.name} avatar`} style={{ backgroundImage: `url(${user.image})` }} />
+                                ) : initials}
+                            </Link>
                         ) : (
                             <Link
+                                aria-disabled={isPending}
                                 className="inline-flex h-9 items-center gap-2 rounded-full border border-border px-4 text-sm font-semibold text-foreground transition hover:bg-secondary"
                                 href="/login"
                                 onClick={closeMenu}>

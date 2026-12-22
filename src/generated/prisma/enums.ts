@@ -11,6 +11,7 @@
 
 export const Role = {
   user: 'user',
+  player: 'player',
   provider: 'provider',
   admin: 'admin'
 } as const
