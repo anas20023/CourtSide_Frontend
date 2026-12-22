@@ -3,6 +3,7 @@
 import { ArrowUp, ArrowUpRight, Mail } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Brand } from './brand';
+import Link from 'next/link';
 
 export function Footer() {
     const [year, setYear] = useState<number | null>(null);
@@ -25,17 +26,17 @@ export function Footer() {
                             Make your next game easier to book.
                         </h2>
                     </div>
-                    <a
+                    <Link
                         className="inline-flex h-13 shrink-0 items-center gap-2 rounded-full bg-lime px-5 text-[13px] font-extrabold text-foreground transition hover:-translate-y-0.5 hover:bg-lime"
-                        href="#browse-courts">
+                        href="/courts">
                         Book a court <ArrowUpRight size={17} />
-                    </a>
+                    </Link>
                 </div>
                 <div className="grid grid-cols-2 gap-9 py-10 sm:grid-cols-[2fr_1fr_1fr] sm:py-14">
                     <div className="col-span-2 sm:col-span-1">
-                        <a href="#top" aria-label="CourtSide home">
+                        <Link href="/" aria-label="CourtSide home">
                             <Brand className="h-auto w-39.5" />
-                        </a>
+                        </Link>
                         <p className="mt-5 max-w-55 text-[13px] leading-relaxed text-muted-foreground">
                             Book the court. Bring the crew. Play the game.
                         </p>
@@ -46,21 +47,21 @@ export function Footer() {
                         <p className="mb-1 text-[11px] font-extrabold uppercase tracking-[.12em]">
                             Explore
                         </p>
-                        <a
+                        <Link
                             className="w-fit text-[13px] text-muted-foreground hover:text-foreground"
-                            href="#browse-courts">
+                            href="/courts">
                             Browse courts
-                        </a>
-                        <a
+                        </Link>
+                        <Link
                             className="w-fit text-[13px] text-muted-foreground hover:text-foreground"
-                            href="#how-it-works">
+                            href="/how-it-works">
                             How it works
-                        </a>
-                        <a
+                        </Link>
+                        <Link
                             className="w-fit text-[13px] text-muted-foreground hover:text-foreground"
-                            href="#contact">
+                            href="/contact">
                             Contact
-                        </a>
+                        </Link>
                     </nav>
                     <nav
                         className="flex flex-col gap-3"
@@ -68,16 +69,16 @@ export function Footer() {
                         <p className="mb-1 text-[11px] font-extrabold uppercase tracking-[.12em]">
                             Support
                         </p>
-                        <a
+                        <Link
                             className="w-fit text-[13px] text-muted-foreground hover:text-foreground"
-                            href="#contact">
+                            href="/contact">
                             Join the waitlist
-                        </a>
-                        <a
+                        </Link>
+                        <Link
                             className="inline-flex w-fit items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground"
                             href="mailto:hello@courtside.example">
                             <Mail size={14} /> Email us
-                        </a>
+                        </Link>
                     </nav>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border py-5 text-[11px] text-muted-foreground">
