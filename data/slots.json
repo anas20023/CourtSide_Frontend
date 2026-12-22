@@ -1,0 +1,47 @@
+[
+    {
+        "id": "s1",
+        "courtId": "court-1",
+        "time": "07:00",
+        "status": "available"
+    },
+    { "id": "s2", "courtId": "court-1", "time": "08:00", "status": "booked" },
+    {
+        "id": "s3",
+        "courtId": "court-1",
+        "time": "09:00",
+        "status": "available"
+    },
+    {
+        "id": "s4",
+        "courtId": "court-1",
+        "time": "18:00",
+        "status": "available"
+    },
+    {
+        "id": "s5",
+        "courtId": "court-2",
+        "time": "07:00",
+        "status": "available"
+    },
+    {
+        "id": "s6",
+        "courtId": "court-2",
+        "time": "08:00",
+        "status": "available"
+    },
+    { "id": "s7", "courtId": "court-2", "time": "18:00", "status": "booked" },
+    { "id": "s8", "courtId": "court-3", "time": "07:00", "status": "booked" },
+    {
+        "id": "s9",
+        "courtId": "court-3",
+        "time": "08:00",
+        "status": "available"
+    },
+    {
+        "id": "s10",
+        "courtId": "court-3",
+        "time": "18:00",
+        "status": "available"
+    }
+]

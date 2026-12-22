@@ -1,0 +1,23 @@
+[
+    {
+        "id": "r1",
+        "name": "Nadia R.",
+        "rating": 5,
+        "comment": "The court was easy to find, and the time slots were clear before we arrived.",
+        "court": "Greenline Arena"
+    },
+    {
+        "id": "r2",
+        "name": "Samiul H.",
+        "rating": 5,
+        "comment": "A straightforward way to plan our weekly doubles game.",
+        "court": "North Point Courts"
+    },
+    {
+        "id": "r3",
+        "name": "Farah T.",
+        "rating": 4,
+        "comment": "I could compare courts by area and pick a time that worked for us.",
+        "court": "Rally House"
+    }
+]

@@ -1,0 +1,29 @@
+[
+    {
+        "id": "court-1",
+        "name": "Greenline Arena",
+        "area": "Dhanmondi",
+        "address": "Dhanmondi, Dhaka",
+        "price": 900,
+        "surface": "Indoor synthetic",
+        "image": "/court-hero.png"
+    },
+    {
+        "id": "court-2",
+        "name": "North Point Courts",
+        "area": "Uttara",
+        "address": "Uttara, Dhaka",
+        "price": 800,
+        "surface": "Indoor synthetic",
+        "image": "/court-hero.png"
+    },
+    {
+        "id": "court-3",
+        "name": "Rally House",
+        "area": "Banani",
+        "address": "Banani, Dhaka",
+        "price": 1000,
+        "surface": "Indoor wooden",
+        "image": "/court-hero.png"
+    }
+]
