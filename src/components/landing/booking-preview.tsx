@@ -29,8 +29,8 @@ export function BookingPreview() {
                         <i className="size-1.75 rounded-full bg-[#c6d0c5]" />
                         <i className="size-1.75 rounded-full bg-[#c6d0c5]" />
                     </div>
-                    <span className="mx-auto min-w-0 max-w-[150px] truncate rounded bg-[#e9eee7] px-2 py-1 text-[8px] text-court-muted sm:max-w-none sm:px-9 sm:text-[9px]">
-                        app.courtside.co / book
+                    <span className="mx-auto min-w-0 max-w-37.5 truncate rounded bg-[#e9eee7] px-2 py-1 text-[8px] text-court-muted sm:max-w-none sm:px-9 sm:text-[9px]">
+                       courts.anasi.me/book
                     </span>
                     <span className="grid size-6 place-items-center rounded-full bg-lime text-[9px] font-extrabold text-foreground">
                         AK
