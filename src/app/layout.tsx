@@ -53,10 +53,7 @@ export default function RootLayout({
                     position="top-center"
                     toastOptions={{
                         style: {
-                            borderRadius: '14px',
-                            background: '#0f3d2e',
-                            color: '#f6f8f2',
-                            fontWeight: 400,
+                            color: '#0f3d2e',
                         },
                     }}
                 />

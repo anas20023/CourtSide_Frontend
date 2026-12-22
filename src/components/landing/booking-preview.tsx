@@ -18,7 +18,7 @@ const timeSlots = ['06:00', '07:30', '09:00', '10:30', '12:00', '17:00'];
 export function BookingPreview() {
     const [selectedSlot, setSelectedSlot] = useState('09:00');
     return (
-        <div className="relative min-w-0">
+        <div className="relative min-w-0 max-w-full">
             <div className="absolute inset-[11%_-7%_4%_3%] -rotate-7 rounded-[44%_56%_53%_47%/49%_43%_57%_51%] bg-court-line" />
             <div
                 className="relative z-1 rotate-[1.2deg] overflow-hidden rounded-[18px] border border-[#0f3d2e]/10 bg-white shadow-[0_28px_70px_rgba(15,61,46,.15),0_6px_16px_rgba(15,61,46,.06)]"
@@ -29,7 +29,7 @@ export function BookingPreview() {
                         <i className="size-1.75 rounded-full bg-[#c6d0c5]" />
                         <i className="size-1.75 rounded-full bg-[#c6d0c5]" />
                     </div>
-                    <span className="mx-auto rounded bg-[#e9eee7] px-3 py-1 text-[9px] text-court-muted sm:px-9">
+                    <span className="mx-auto min-w-0 max-w-[150px] truncate rounded bg-[#e9eee7] px-2 py-1 text-[8px] text-court-muted sm:max-w-none sm:px-9 sm:text-[9px]">
                         app.courtside.co / book
                     </span>
                     <span className="grid size-6 place-items-center rounded-full bg-lime text-[9px] font-extrabold text-foreground">
@@ -61,8 +61,8 @@ export function BookingPreview() {
                             </span>
                         </div>
                     </aside>
-                    <div className="p-5 sm:p-7">
-                        <div className="flex items-center justify-between">
+                    <div className="p-4 sm:p-7">
+                        <div className="flex min-w-0 items-center justify-between gap-2">
                             <div>
                                 <p className="mb-1 text-[10px] font-extrabold uppercase tracking-[.13em] text-brand">
                                     New booking
@@ -71,24 +71,24 @@ export function BookingPreview() {
                                     Find a court
                                 </h3>
                             </div>
-                            <span className="inline-flex items-center gap-1 rounded-md border border-court-line px-2 py-2 text-[9px] font-bold text-foreground">
+                            <span className="hidden shrink-0 items-center gap-1 rounded-md border border-court-line px-2 py-2 text-[9px] font-bold text-foreground sm:inline-flex">
                                 <CalendarDays size={14} /> Tue, 14 May
                             </span>
                         </div>
-                        <div className="my-4 flex gap-3">
-                            <div className="flex-1 rounded-md bg-court-panel p-2">
+                        <div className="my-4 grid grid-cols-1 gap-2 sm:flex sm:gap-3">
+                            <div className="min-w-0 flex-1 rounded-md bg-court-panel p-2">
                                 <small className="mb-1 block text-[8px] text-court-muted">
                                     Club
                                 </small>
-                                <strong className="flex items-center gap-1 text-[8px] text-foreground">
+                                <strong className="flex min-w-0 items-center gap-1 truncate text-[8px] text-foreground">
                                     <MapPin size={14} /> Northside Racquet Club
                                 </strong>
                             </div>
-                            <div className="flex-1 rounded-md bg-court-panel p-2">
+                            <div className="min-w-0 flex-1 rounded-md bg-court-panel p-2">
                                 <small className="mb-1 block text-[8px] text-court-muted">
                                     Players
                                 </small>
-                                <strong className="flex items-center gap-1 text-[8px] text-foreground">
+                                <strong className="flex min-w-0 items-center gap-1 truncate text-[8px] text-foreground">
                                     <Users size={14} /> 4 players
                                 </strong>
                             </div>
@@ -148,7 +148,7 @@ export function BookingPreview() {
                     </div>
                 </div>
             </div>
-            <div className="absolute bottom-16 -left-7 z-10 flex items-center gap-2 rounded-xl border border-[#0f3d2e]/10 bg-white p-3 shadow-[0_14px_30px_rgba(15,61,46,.13)] max-sm:scale-75">
+            <div className="absolute bottom-16 -left-7 z-10 hidden items-center gap-2 rounded-xl border border-[#0f3d2e]/10 bg-white p-3 shadow-[0_14px_30px_rgba(15,61,46,.13)] sm:flex">
                 <span className="grid size-7 place-items-center rounded-lg bg-lime text-foreground">
                     <Check size={15} />
                 </span>
@@ -159,7 +159,7 @@ export function BookingPreview() {
                     </small>
                 </span>
             </div>
-            <div className="absolute -right-6 top-28 z-10 flex items-center gap-2 rounded-xl border border-[#0f3d2e]/10 bg-white p-3 shadow-[0_14px_30px_rgba(15,61,46,.13)] max-sm:scale-75">
+            <div className="absolute -right-6 top-28 z-10 hidden items-center gap-2 rounded-xl border border-[#0f3d2e]/10 bg-white p-3 shadow-[0_14px_30px_rgba(15,61,46,.13)] sm:flex">
                 <span className="grid size-7 place-items-center rounded-lg bg-foreground text-lime">
                     <Users size={15} />
                 </span>
