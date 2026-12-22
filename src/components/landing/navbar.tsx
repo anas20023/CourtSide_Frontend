@@ -4,7 +4,6 @@ import { LogIn, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { Button } from '@/components/ui/button';
 import { Brand } from './brand';
 
 export function Navbar() {
@@ -51,14 +50,12 @@ export function Navbar() {
                                 AK
                             </button>
                         ) : (
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() =>
-                                    toast.success('Login will be available at launch.')
-                                }>
+                            <Link
+                                className="inline-flex h-9 items-center gap-2 rounded-full border border-border px-4 text-sm font-semibold text-foreground transition hover:bg-secondary"
+                                href="/login"
+                                onClick={closeMenu}>
                                 <LogIn size={15} /> Login
-                            </Button>
+                            </Link>
                         )}
                     </div>
                 </div>
