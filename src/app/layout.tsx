@@ -12,7 +12,7 @@ const description =
     'Find badminton courts, check available time slots and book online with CourtSide.';
 export const metadata: Metadata = {
     metadataBase: new URL(
-        process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
+        process.env.BETTER_AUTH_URL ?? 'http://localhost:3000',
     ),
     title: { default: title, template: '%s | CourtSide' },
     description,
