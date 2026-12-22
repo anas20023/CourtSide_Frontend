@@ -125,8 +125,23 @@ model User {
   accounts      Account[]
   services      Service[]
   bookings      Booking[]
+  providerInterest ProviderInterest?
 
   @@map("user")
+}
+
+model ProviderInterest {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  location            String
+  phoneNumber         String
+  email               String
+  descriptionMarkdown String   @db.Text
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @default(now()) @updatedAt
+
+  @@index([createdAt])
 }
 
 model Session {

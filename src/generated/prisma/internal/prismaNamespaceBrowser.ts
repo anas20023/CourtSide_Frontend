@@ -56,6 +56,7 @@ export const ModelName = {
   Booking: 'Booking',
   Payment: 'Payment',
   User: 'User',
+  ProviderInterest: 'ProviderInterest',
   Session: 'Session',
   Account: 'Account',
   Verification: 'Verification',
@@ -148,6 +149,20 @@ export const UserScalarFieldEnum = {
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
+
+
+export const ProviderInterestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  location: 'location',
+  phoneNumber: 'phoneNumber',
+  email: 'email',
+  descriptionMarkdown: 'descriptionMarkdown',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProviderInterestScalarFieldEnum = (typeof ProviderInterestScalarFieldEnum)[keyof typeof ProviderInterestScalarFieldEnum]
 
 
 export const SessionScalarFieldEnum = {

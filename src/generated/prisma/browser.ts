@@ -43,6 +43,11 @@ export type Payment = Prisma.PaymentModel
  */
 export type User = Prisma.UserModel
 /**
+ * Model ProviderInterest
+ * 
+ */
+export type ProviderInterest = Prisma.ProviderInterestModel
+/**
  * Model Session
  * 
  */

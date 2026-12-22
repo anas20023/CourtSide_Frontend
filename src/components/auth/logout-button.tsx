@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { authClient } from '@/lib/auth-client';
 import { Button } from '@/components/ui/button';
 
-export function LogoutButton() {
+export function LogoutButton({ className }: Readonly<{ className?: string }>) {
     const router = useRouter();
 
     async function handleLogout() {
@@ -18,5 +18,5 @@ export function LogoutButton() {
         router.refresh();
     }
 
-    return <Button variant="outline" size="sm" type="button" onClick={handleLogout}>Log out</Button>;
+    return <Button className={className} variant="danger" size="sm" type="button" onClick={handleLogout}>Log out</Button>;
 }

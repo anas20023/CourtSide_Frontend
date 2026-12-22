@@ -5,6 +5,7 @@ import { HowItWorksSection } from './how-it-works-section';
 import { Navbar } from './navbar';
 import { ReviewsSection } from './reviews-section';
 import { WaitlistSection } from './waitlist-section';
+import { ProviderCalloutSection } from './provider-callout-section';
 
 export function LandingPage() {
     return (
@@ -26,6 +27,7 @@ export function LandingPage() {
                 </section>
                 <HowItWorksSection />
                 <ClubsSection />
+                <ProviderCalloutSection />
                 <ReviewsSection />
                 <WaitlistSection />
             </main>

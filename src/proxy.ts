@@ -31,6 +31,7 @@ export async function proxy(request: NextRequest) {
         }
         return NextResponse.next();
     }
+
     const dashboardPath = `/dashboard/${dashboardForRole(session?.user?.role)}`;
 
     if (!session?.user && isSecuredRoute) {

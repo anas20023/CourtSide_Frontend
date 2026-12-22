@@ -402,6 +402,7 @@ export const ModelName = {
   Booking: 'Booking',
   Payment: 'Payment',
   User: 'User',
+  ProviderInterest: 'ProviderInterest',
   Session: 'Session',
   Account: 'Account',
   Verification: 'Verification',
@@ -421,7 +422,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "service" | "slot" | "booking" | "payment" | "user" | "session" | "account" | "verification" | "jwks"
+    modelProps: "service" | "slot" | "booking" | "payment" | "user" | "providerInterest" | "session" | "account" | "verification" | "jwks"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -792,6 +793,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UserCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UserCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProviderInterest: {
+      payload: Prisma.$ProviderInterestPayload<ExtArgs>
+      fields: Prisma.ProviderInterestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProviderInterestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderInterestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProviderInterestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderInterestPayload>
+        }
+        findFirst: {
+          args: Prisma.ProviderInterestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderInterestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProviderInterestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderInterestPayload>
+        }
+        findMany: {
+          args: Prisma.ProviderInterestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderInterestPayload>[]
+        }
+        create: {
+          args: Prisma.ProviderInterestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderInterestPayload>
+        }
+        createMany: {
+          args: Prisma.ProviderInterestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProviderInterestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderInterestPayload>[]
+        }
+        delete: {
+          args: Prisma.ProviderInterestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderInterestPayload>
+        }
+        update: {
+          args: Prisma.ProviderInterestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderInterestPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProviderInterestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProviderInterestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProviderInterestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderInterestPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProviderInterestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProviderInterestPayload>
+        }
+        aggregate: {
+          args: Prisma.ProviderInterestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProviderInterest>
+        }
+        groupBy: {
+          args: Prisma.ProviderInterestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProviderInterestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProviderInterestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProviderInterestCountAggregateOutputType> | number
         }
       }
     }
@@ -1202,6 +1277,20 @@ export const UserScalarFieldEnum = {
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
+export const ProviderInterestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  location: 'location',
+  phoneNumber: 'phoneNumber',
+  email: 'email',
+  descriptionMarkdown: 'descriptionMarkdown',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProviderInterestScalarFieldEnum = (typeof ProviderInterestScalarFieldEnum)[keyof typeof ProviderInterestScalarFieldEnum]
+
+
 export const SessionScalarFieldEnum = {
   id: 'id',
   token: 'token',
@@ -1551,6 +1640,7 @@ export type GlobalOmitConfig = {
   booking?: Prisma.BookingOmit
   payment?: Prisma.PaymentOmit
   user?: Prisma.UserOmit
+  providerInterest?: Prisma.ProviderInterestOmit
   session?: Prisma.SessionOmit
   account?: Prisma.AccountOmit
   verification?: Prisma.VerificationOmit
