@@ -4,6 +4,7 @@ import { nextCookies } from 'better-auth/next-js';
 import { prisma } from '@/lib/prisma';
 import { jwt } from 'better-auth/plugins';
 import nodemailer from 'nodemailer';
+import { renderCourtSideEmail } from '@/lib/email-template';
 const mailer =
   process.env.SMTP_HOST &&
   process.env.SMTP_USER &&
@@ -40,6 +41,14 @@ export const auth = betterAuth({
           to: user.email,
           subject: 'Reset your CourtSide password',
           text: `Reset your password: ${url}`,
+          html: renderCourtSideEmail({
+            eyebrow: 'Account security',
+            title: 'Reset your password.',
+            greeting: `Hi ${user.name},`,
+            message: 'Use the button below to choose a new password for your CourtSide account.',
+            ctaLabel: 'Reset password',
+            ctaUrl: url,
+          }),
         });
     },
   },
@@ -51,6 +60,14 @@ export const auth = betterAuth({
           to: user.email,
           subject: 'Verify your CourtSide email',
           text: `Verify your email: ${url}`,
+          html: renderCourtSideEmail({
+            eyebrow: 'Welcome to CourtSide',
+            title: 'Verify your email.',
+            greeting: `Hi ${user.name},`,
+            message: 'Confirm your email address to finish setting up your CourtSide account.',
+            ctaLabel: 'Verify email',
+            ctaUrl: url,
+          }),
         });
     },
   },

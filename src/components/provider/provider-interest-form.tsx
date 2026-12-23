@@ -31,6 +31,10 @@ export function ProviderInterestForm() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    if (description.trim().length === 0) {
+      toast.error('Add a short description of your courts or turfs.');
+      return;
+    }
     try {
       await apiFetch('/users/provider-applications', {
         method: 'POST',
@@ -76,7 +80,7 @@ export function ProviderInterestForm() {
                 </p>
                 <h2
                   id="provider-interest-title"
-                  className="mt-2 text-2xl font-bold tracking-[-.05em] sm:text-3xl"
+                  className="mt-2 text-2xl font-bold tracking-tighter sm:text-3xl"
                 >
                   Tell us about your venue.
                 </h2>

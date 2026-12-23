@@ -41,8 +41,8 @@ export function DashboardLayout({ children }: Readonly<{ children: React.ReactNo
             icon: LayoutDashboard,
           },
           {
-            label: 'Provider queue',
-            href: '/contact#provider-interest',
+            label: 'Interest Queue',
+            href: `/dashboard/${role}?view=queue`,
             icon: ShieldCheck,
           },
           {

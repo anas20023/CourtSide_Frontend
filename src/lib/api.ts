@@ -12,6 +12,16 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     },
   });
   const body = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(body?.error ?? 'Request failed');
+  if (!response.ok) {
+    const details = Array.isArray(body?.details)
+      ? body.details
+          .map(
+            (item: { field?: string; path?: string[]; message?: string }) =>
+              `${item.field || item.path?.join('.') || 'request'}: ${item.message || 'invalid'}`,
+          )
+          .join(', ')
+      : '';
+    throw new Error(body?.error || details || 'Request failed');
+  }
   return body as T;
 }
