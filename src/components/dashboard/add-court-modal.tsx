@@ -17,10 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import type { Court } from './provider-inventory-panel';
 
 type SavedPhoto = Court['images'][number];
-function localTime(value: string) {
-  const date = new Date(value);
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-}
+
 const formats = ['image/jpeg', 'image/png', 'image/webp'];
 const toolbar = [
   commands.bold,
@@ -95,33 +92,26 @@ export function AddCourtModal({
     const priceMinor = Math.round(Number(form.get('price')) * 100);
     const times = [];
     for (const [index, { key, slot }] of rows.entries()) {
-      if (slot?._count.bookings) {
-        if (slot.isActive)
-          times.push({
-            startsAt: new Date(slot.startsAt),
-            endsAt: new Date(slot.endsAt),
-            number: index + 1,
-          });
-        continue;
-      }
       const start = String(form.get('start-' + key));
       const end = String(form.get('end-' + key));
       const price = form.get('price-' + key);
       const amount = price ? Math.round(Number(price) * 100) : priceMinor;
-      const startsAt = new Date(start),
-        endsAt = new Date(end);
+      const startsAt = start,
+        endsAt = end,
+        isActive = form.has('active-' + key);
       if (endsAt <= startsAt) return setError('Slot ' + (index + 1) + ' must end after it starts.');
-      if (!slot || slot.isActive) times.push({ startsAt, endsAt, number: index + 1 });
+      times.push({ startsAt, endsAt, number: index + 1 });
       if (
         slot &&
-        start === localTime(slot.startsAt) &&
-        end === localTime(slot.endsAt) &&
-        amount === slot.priceMinor
+        start === slot.startsAt &&
+        end === slot.endsAt &&
+        amount === slot.priceMinor &&
+        slot.isActive === isActive
       )
         continue;
-      slots.push({ id: slot?.id, startsAt, endsAt, priceMinor: amount });
+      slots.push({ id: slot?.id, startsAt, endsAt, isActive, priceMinor: amount });
     }
-    times.sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+    times.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
     for (let i = 1; i < times.length; i++) {
       if (times[i].startsAt < times[i - 1].endsAt)
         return setError(
@@ -243,7 +233,7 @@ export function AddCourtModal({
           >
             <div>
               <h3 id="slots-heading" className="font-semibold">
-                Time slots
+                Daily slots · Dhaka time
               </h3>
               <p className="text-xs text-muted-foreground">
                 Leave a slot price blank to use the base price for a new slot.
@@ -252,30 +242,32 @@ export function AddCourtModal({
             {rows.map(({ key, slot }, i) => (
               <fieldset
                 key={key}
-                disabled={!!slot?._count.bookings}
+
                 className="min-w-0 rounded-md border px-3 pb-3"
               >
                 <legend className="px-1 text-sm font-medium">
                   Slot {i + 1}
-                  {slot?._count.bookings ? ' · Locked by booking history' : ''}
+                  {slot?._count.bookings ? ' · Time locked by booking history' : ''}
                 </legend>
                 <div className="grid min-w-0 grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
                   <Label>
                     Starts
                     <Input
-                      type="datetime-local"
+                      type="time"
+                      readOnly={!!slot?._count.bookings}
                       required
                       name={'start-' + key}
-                      defaultValue={slot ? localTime(slot.startsAt) : undefined}
+                      defaultValue={slot ? slot.startsAt : undefined}
                     />
                   </Label>
                   <Label>
                     Ends
                     <Input
-                      type="datetime-local"
+                      type="time"
+                      readOnly={!!slot?._count.bookings}
                       required
                       name={'end-' + key}
-                      defaultValue={slot ? localTime(slot.endsAt) : undefined}
+                      defaultValue={slot ? slot.endsAt : undefined}
                     />
                   </Label>
                   <Label>
@@ -290,6 +282,15 @@ export function AddCourtModal({
                       max="1000000"
                       placeholder="Base price"
                     />
+                  </Label>
+                  <Label className="flex items-center gap-2 self-end py-2">
+                    <Input
+                      className="size-4 p-0 accent-brand"
+                      type="checkbox"
+                      name={'active-' + key}
+                      defaultChecked={slot?.isActive ?? true}
+                    />
+                    Published
                   </Label>
                   {!slot && (court || drafts.length > 1) && (
                     <Button

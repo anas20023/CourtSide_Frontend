@@ -1,3 +1,4 @@
+import { connection } from 'next/server';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
@@ -5,13 +6,22 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, MapPin } from 'lucide-react';
 import { Footer } from '@/components/landing/footer';
 import { Navbar } from '@/components/landing/navbar';
-import { getPublicCourt } from '@/lib/public-courts';
+import { BookingDate } from '@/components/landing/booking-date';
+import { bookingDay, getPublicCourt } from '@/lib/public-courts';
 import { CourtSlots } from '@/components/landing/court-slots';
 import { Skeleton } from '@/components/ui/skeleton';
 
-async function CourtDetailContent({ params }: { params: Promise<{ id: string }> }) {
+async function CourtDetailContent({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ date?: string }>;
+}) {
   const { id } = await params;
-  const court = await getPublicCourt(id);
+  await connection();
+  const { day, today } = bookingDay((await searchParams).date);
+  const court = await getPublicCourt(id, day);
   if (!court) notFound();
   return (
     <>
@@ -19,11 +29,11 @@ async function CourtDetailContent({ params }: { params: Promise<{ id: string }> 
       <main className="mx-auto w-[calc(100%-32px)] max-w-290 py-12 sm:w-[calc(100%-48px)] sm:py-20">
         <Link
           className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-foreground"
-          href="/courts"
+          href={'/courts?date=' + day}
         >
           <ArrowLeft size={15} /> Back to courts
         </Link>
-        <section className="mt-8 grid gap-10 lg:grid-cols-2 items-start [overflow-wrap:anywhere]">
+        <section className="mt-8 grid gap-10 lg:grid-cols-2 items-start wrap-anywhere">
           <div>
             <Image
               className="h-auto w-full rounded-2xl object-cover"
@@ -60,7 +70,8 @@ async function CourtDetailContent({ params }: { params: Promise<{ id: string }> 
             <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
               {court.description}
             </p>
-            <CourtSlots court={court} />
+            <BookingDate day={day} today={today} />
+            <CourtSlots key={day} court={court} initialTime={court.fetchedAt} />
           </div>
         </section>
       </main>
@@ -69,10 +80,16 @@ async function CourtDetailContent({ params }: { params: Promise<{ id: string }> 
   );
 }
 
-export default function CourtDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default function CourtDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ date?: string }>;
+}) {
   return (
     <Suspense fallback={<Skeleton className="mx-auto my-16 h-96 w-11/12" />}>
-      <CourtDetailContent params={params} />
+      <CourtDetailContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

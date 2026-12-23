@@ -63,9 +63,13 @@ export function LoginForm() {
     }
     toast.success('Welcome back.');
     const role = (data?.user as { role?: unknown } | undefined)?.role;
-    const court = new URLSearchParams(window.location.search).get('court');
+    const params = new URLSearchParams(window.location.search);
+    const court = params.get('court');
+    const day = params.get('date');
     router.replace(
-      court && /^[\w-]+$/.test(court) ? '/courts/' + court : `/dashboard/${dashboardForRole(role)}`,
+      court && /^[\w-]+$/.test(court)
+        ? '/courts/' + court + (day ? '?date=' + encodeURIComponent(day) : '')
+        : `/dashboard/${dashboardForRole(role)}`,
     );
     router.refresh();
   }

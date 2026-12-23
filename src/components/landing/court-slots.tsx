@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
@@ -37,7 +37,7 @@ function schedule(slot: PublicSlot) {
   };
 }
 
-export function CourtSlots({ court }: { court: PublicCourt }) {
+export function CourtSlots({ court, initialTime }: { court: PublicCourt; initialTime: number }) {
   const { data: session, isPending } = authClient.useSession();
   const role = session?.user.role;
   const player = role === 'player' || role === 'user';
@@ -47,7 +47,20 @@ export function CourtSlots({ court }: { court: PublicCourt }) {
   const [booked, setBooked] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [expanded, setExpanded] = useState(false);
-  const slots = court.slots.filter((slot) => !booked.includes(slot.id));
+  const [now, setNow] = useState(initialTime);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 15000);
+    return () => clearInterval(timer);
+  }, []);
+  const slots = court.slots;
+  function status(slot: PublicSlot) {
+    if (booked.includes(slot.id) || slot.status === 'booked') return 'Booked';
+    if (slot.status === 'unavailable') return 'Unavailable';
+    if (slot.status === 'ended' || Date.parse(slot.endsAt) <= now) return 'Ended';
+    if (slot.status === 'in-progress' || Date.parse(slot.startsAt) <= now) return 'In progress';
+    return null;
+  }
+  const upcoming = slots.filter((slot) => !status(slot));
   const amount = (slot: PublicSlot) =>
     new Intl.NumberFormat('en-GB', {
       style: 'currency',
@@ -65,6 +78,7 @@ export function CourtSlots({ court }: { court: PublicCourt }) {
         method: 'POST',
         body: JSON.stringify({
           courtSlotId: slot.id,
+          date: court.date,
           idempotencyKey: key,
           expected: {
             priceMinor: slot.priceMinor,
@@ -88,9 +102,9 @@ export function CourtSlots({ court }: { court: PublicCourt }) {
     }
   }
   return (
-    <section aria-label={'Available slots for ' + court.name} className="mt-4 border-t pt-3">
+    <section aria-label={'Schedule for ' + court.name} className="mt-4 border-t pt-3">
       <div className="flex flex-wrap items-center justify-between gap-1 text-sm">
-        <strong>Available slots ({slots.length})</strong>
+        <strong>Schedule · {upcoming.length} available</strong>
         <span className="text-xs text-muted-foreground">Dhaka time</span>
       </div>
       {slots.length === 0 ? (
@@ -110,12 +124,16 @@ export function CourtSlots({ court }: { court: PublicCourt }) {
                     <strong>{hours}</strong>
                   </div>
                   <span className="font-semibold">{amount(slot)}</span>
-                  {isPending ? (
+                  {status(slot) ? (
+                    <span className="rounded-md bg-secondary px-3 py-2 text-xs font-medium text-muted-foreground">
+                      {status(slot)}
+                    </span>
+                  ) : isPending ? (
                     <Skeleton className="h-9 w-16" />
                   ) : !session ? (
                     <Link
                       className="rounded-full bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground"
-                      href={'/login?court=' + encodeURIComponent(court.id)}
+                      href={'/login?court=' + encodeURIComponent(court.id) + '&date=' + court.date}
                     >
                       Sign in to book
                     </Link>
@@ -146,7 +164,7 @@ export function CourtSlots({ court }: { court: PublicCourt }) {
               {expanded ? 'Show fewer slots' : `Show all ${slots.length} slots`}
             </Button>
           )}
-          {session && !player && (
+          {upcoming.length > 0 && session && !player && (
             <p className="text-xs text-muted-foreground">Bookings require a player account.</p>
           )}
         </>

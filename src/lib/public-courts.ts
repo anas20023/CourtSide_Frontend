@@ -1,5 +1,13 @@
-export type PublicSlot = { id: string; startsAt: string; endsAt: string; priceMinor: number };
+export type PublicSlot = {
+  status: 'available' | 'unavailable' | 'booked' | 'ended' | 'in-progress';
+  id: string;
+  startsAt: string;
+  endsAt: string;
+  priceMinor: number;
+};
 export type PublicCourt = {
+  date: string;
+  fetchedAt: number;
   id: string;
   name: string;
   area: string;
@@ -12,6 +20,7 @@ export type PublicCourt = {
   slots: PublicSlot[];
 };
 type Results = {
+  date: string;
   items: PublicCourt[];
   areas: string[];
   total: number;
@@ -25,6 +34,22 @@ async function read<T>(path: string) {
   if (!res.ok) throw new Error('Unable to retrieve court availability.');
   return (await res.json()) as T;
 }
-export const browseCourts = (filters: Record<string, string>) =>
-  read<Results>('browse?' + new URLSearchParams(filters));
-export const getPublicCourt = (id: string) => read<PublicCourt>(encodeURIComponent(id));
+export async function browseCourts(filters: Record<string, string>) {
+  const result = await read<Results>('browse?' + new URLSearchParams(filters));
+  const fetchedAt = Date.now();
+  return result && { ...result, items: result.items.map((court) => ({ ...court, fetchedAt })) };
+}
+export async function getPublicCourt(id: string, date: string) {
+  const court = await read<PublicCourt>(encodeURIComponent(id) + '?date=' + date);
+  return court && { ...court, fetchedAt: Date.now() };
+}
+export function bookingDay(input?: string) {
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Dhaka' }).format(new Date());
+  const valid =
+    input &&
+    /^\d{4}-\d{2}-\d{2}$/.test(input) &&
+    input >= today &&
+    Number.isFinite(Date.parse(input)) &&
+    new Date(input).toISOString().startsWith(input);
+  return { today, day: valid ? input : today };
+}
