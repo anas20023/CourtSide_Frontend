@@ -48,12 +48,7 @@ export function ConfirmDialog({
         {children}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            variant={variant}
-            disabled={pending}
-            aria-busy={pending}
-            onClick={onConfirm}
-          >
+          <AlertDialogAction variant={variant} loading={pending} onClick={onConfirm}>
             {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

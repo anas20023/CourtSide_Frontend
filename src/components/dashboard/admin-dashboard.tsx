@@ -5,20 +5,10 @@ import { DashboardShell, DashboardStat } from './dashboard-shell';
 import { useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft, ChevronRight, FileText, LayoutDashboard, ShieldAlert } from 'lucide-react';
+import { AsyncButton } from '@/components/ui/async-button';
+import { ChevronLeft, ChevronRight, FileText } from 'lucide-react';
 import { Modal } from '@/components/ui/modal';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import toast from 'react-hot-toast';
 import { useSearchParams } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -98,22 +88,22 @@ export function AdminDashboardLegacy() {
                   </p>
                   {application.status === 'PENDING' && (
                     <div className="mt-4 flex gap-2">
-                      <Button
+                      <AsyncButton
                         size="sm"
                         variant="success"
                         type="button"
-                        onClick={() => void decide(application.id, 'APPROVED')}
+                        onClick={() => decide(application.id, 'APPROVED')}
                       >
                         Approve
-                      </Button>
-                      <Button
+                      </AsyncButton>
+                      <AsyncButton
                         size="sm"
                         variant="danger"
                         type="button"
-                        onClick={() => void decide(application.id, 'REJECTED')}
+                        onClick={() => decide(application.id, 'REJECTED')}
                       >
                         Reject
-                      </Button>
+                      </AsyncButton>
                     </div>
                   )}
                 </div>
@@ -158,7 +148,8 @@ export function AdminDashboard() {
   const [overview, setOverview] = useState<Overview | null>(null);
   const [page, setPage] = useState<ApplicationPage | null>(null);
   const [pageNumber, setPageNumber] = useState(1);
-  const [loading, setLoading] = useState(true);
+  const [loadedPage, setLoadedPage] = useState(0);
+  const loading = loadedPage !== pageNumber;
   const [selected, setSelected] = useState<Application | null>(null);
   const [modal, setModal] = useState<'approve' | 'reject' | null>(null);
   const [reason, setReason] = useState('');
@@ -167,12 +158,24 @@ export function AdminDashboard() {
   const loadQueue = () =>
     apiFetch<ApplicationPage>(`/users/provider-applications?page=${pageNumber}`).then(setPage);
   useEffect(() => {
-    setLoading(true);
-    Promise.all([loadOverview(), loadQueue()])
-      .catch((error) =>
-        toast.error(error instanceof Error ? error.message : 'Unable to load admin data.'),
-      )
-      .finally(() => setLoading(false));
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    Promise.all([
+      apiFetch<Overview>('/overview/admin', options),
+      apiFetch<ApplicationPage>('/users/provider-applications?page=' + pageNumber, options),
+    ])
+      .then(([overview, queue]) => {
+        setOverview(overview);
+        setPage(queue);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted)
+          toast.error(error instanceof Error ? error.message : 'Unable to load admin data.');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadedPage(pageNumber);
+      });
+    return () => controller.abort();
   }, [pageNumber]);
 
   async function decide() {
@@ -288,7 +291,11 @@ export function AdminDashboard() {
             </p>
           </div>
           {loading ? (
-            <div className="grid gap-3 p-6"><Skeleton className="h-16 w-full" /><Skeleton className="h-16 w-full" /><Skeleton className="h-16 w-full" /></div>
+            <div className="grid gap-3 p-6">
+              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-16 w-full" />
+            </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-190 text-left text-sm">
@@ -437,13 +444,13 @@ export function AdminDashboard() {
             <Button variant="soft" type="button" onClick={() => setModal(null)}>
               Cancel
             </Button>
-            <Button
+            <AsyncButton
               variant={modal === 'reject' ? 'danger' : 'success'}
               type="button"
-              onClick={() => void decide()}
+              onClick={() => decide()}
             >
               {modal === 'reject' ? 'Reject application' : 'Approve application'}
-            </Button>
+            </AsyncButton>
           </div>
         </div>
       </Modal>

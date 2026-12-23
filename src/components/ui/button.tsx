@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { LoaderCircle } from 'lucide-react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
@@ -35,9 +36,31 @@ function Button({
   className,
   variant,
   size,
+  loading = false,
+  disabled,
+  children,
   ...props
-}: React.ComponentProps<'button'> & VariantProps<typeof buttonVariants>) {
-  return <button className={cn(buttonVariants({ variant, size, className }))} {...props} />;
+}: { loading?: boolean } & React.ComponentProps<'button'> & VariantProps<typeof buttonVariants>) {
+  return (
+    <button
+      className={cn(
+        buttonVariants({ variant, size, className }),
+        loading && '[&>svg:not([data-spinner])]:hidden',
+      )}
+      {...props}
+      disabled={disabled || loading}
+      aria-busy={loading || props['aria-busy']}
+    >
+      {loading && (
+        <LoaderCircle
+          data-spinner=""
+          aria-hidden="true"
+          className="size-4 shrink-0 animate-spin motion-reduce:animate-none"
+        />
+      )}
+      {children}
+    </button>
+  );
 }
 
 export { Button, buttonVariants };

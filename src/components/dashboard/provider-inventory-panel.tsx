@@ -5,6 +5,7 @@ import { Ellipsis, Pencil, Eye, EyeOff, Trash2, Plus, RefreshCw } from 'lucide-r
 import toast from 'react-hot-toast';
 import { apiFetch } from '@/lib/api';
 import { Button } from '@/components/ui/button';
+import { AsyncButton } from '@/components/ui/async-button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import {
   DropdownMenu,
@@ -49,25 +50,34 @@ type Page = { items: Court[]; meta: { page: number; total: number; totalPages: n
 export function ProviderInventoryPanel() {
   const [data, setData] = useState<Page | null>(null);
   const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
+  const [loadedPage, setLoadedPage] = useState(0);
+  const loading = loadedPage !== page;
   const [editor, setEditor] = useState<Court | 'new' | null>(null);
   const [visibility, setVisibility] = useState<Court | null>(null);
   const [pending, setPending] = useState(false);
   const [deleteCourt, setDeleteCourt] = useState<Court | null>(null);
 
+  const path = '/courts/mine?page=' + page + '&pageSize=10';
   async function load() {
-    setLoading(true);
     try {
-      setData(await apiFetch<Page>(`/courts/mine?page=${page}&pageSize=10`));
+      setData(await apiFetch<Page>(path));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Unable to load your courts.');
-    } finally {
-      setLoading(false);
     }
   }
   useEffect(() => {
-    void load();
-  }, [page]);
+    const controller = new AbortController();
+    apiFetch<Page>(path, { signal: controller.signal })
+      .then(setData)
+      .catch((error) => {
+        if (!controller.signal.aborted)
+          toast.error(error instanceof Error ? error.message : 'Unable to load your courts.');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadedPage(page);
+      });
+    return () => controller.abort();
+  }, [page, path]);
 
   async function toggle(court: Court) {
     try {
@@ -104,14 +114,14 @@ export function ProviderInventoryPanel() {
             <span className="font-mono text-xs text-muted-foreground">
               Total: {data?.meta.total ?? 0}
             </span>
-            <Button
+            <AsyncButton
               size="sm"
               variant="secondary"
-              onClick={() => void load()}
+              onClick={() => load()}
               aria-label="Refresh courts"
             >
               <RefreshCw size={15} />
-            </Button>
+            </AsyncButton>
             <Button size="sm" onClick={() => setEditor('new')}>
               <Plus size={15} />
               Add court

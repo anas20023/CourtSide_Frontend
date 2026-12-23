@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { apiFetch } from '@/lib/api';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { AsyncButton } from '@/components/ui/async-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Table,
@@ -56,6 +57,7 @@ export function BookingPanel({
   const [result, setResult] = useState<{ query: string; data: BookingPage | null } | null>(null);
   const [revision, refresh] = useState(0);
   const [page, setPage] = useState(1);
+  const [updating, setUpdating] = useState(false);
   const [confirmAction, setConfirmAction] = useState<{
     id: string;
     status: 'APPROVED' | 'COMPLETED' | 'CANCELLED';
@@ -235,14 +237,14 @@ export function BookingPanel({
                       {(role === 'provider' || role === 'admin') &&
                         !history &&
                         item.payment?.status === 'PENDING' && (
-                          <Button
+                          <AsyncButton
                             size="sm"
                             variant="secondary"
-                            onClick={() => void updatePayment(item.id, 'PAID')}
+                            onClick={() => updatePayment(item.id, 'PAID')}
                             aria-label="Mark payment paid"
                           >
                             <CreditCard size={15} />
-                          </Button>
+                          </AsyncButton>
                         )}
                     </div>
                   </TableCell>
@@ -281,13 +283,20 @@ export function BookingPanel({
       </CardContent>
       <ConfirmDialog
         open={confirmAction !== null}
+        pending={updating}
         title="Confirm booking action"
         description={`Are you sure you want to ${confirmAction?.label ?? 'continue'}?`}
         confirmLabel="Continue"
         onClose={() => setConfirmAction(null)}
-        onConfirm={() => {
-          if (confirmAction) void update(confirmAction.id, confirmAction.status);
-          setConfirmAction(null);
+        onConfirm={async () => {
+          if (!confirmAction) return;
+          setUpdating(true);
+          try {
+            await update(confirmAction.id, confirmAction.status);
+            setConfirmAction(null);
+          } finally {
+            setUpdating(false);
+          }
         }}
       />
     </Card>

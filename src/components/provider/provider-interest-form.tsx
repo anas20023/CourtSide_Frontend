@@ -12,6 +12,7 @@ import { apiFetch } from '@/lib/api';
 import toast from 'react-hot-toast';
 
 export function ProviderInterestForm() {
+  const [submitting, setSubmitting] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [description, setDescription] = useState('');
 
@@ -30,11 +31,13 @@ export function ProviderInterestForm() {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    const element = event.currentTarget;
+    const form = new FormData(element);
     if (description.trim().length === 0) {
       toast.error('Add a short description of your courts or turfs.');
       return;
     }
+    setSubmitting(true);
     try {
       await apiFetch('/users/provider-applications', {
         method: 'POST',
@@ -47,10 +50,12 @@ export function ProviderInterestForm() {
       });
       toast.success('Application submitted for review.');
       setIsOpen(false);
-      event.currentTarget.reset();
+      element.reset();
       setDescription('');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Unable to submit application.');
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -151,7 +156,7 @@ export function ProviderInterestForm() {
                     />
                   </div>
                 </div>
-                <Button className="h-12 w-fit px-6" type="submit">
+                <Button className="h-12 w-fit px-6" type="submit" loading={submitting}>
                   Submit interest
                 </Button>
               </form>

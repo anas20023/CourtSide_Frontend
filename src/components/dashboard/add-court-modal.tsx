@@ -12,7 +12,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Modal } from '@/components/ui/modal';
-import { Skeleton } from '@/components/ui/skeleton';
 
 import type { Court } from './provider-inventory-panel';
 
@@ -402,10 +401,11 @@ export function AddCourtModal({
           )}
           <Button
             className="col-span-full"
+            loading={busy}
             type="submit"
             aria-label={court ? 'Save changes' : 'Publish venue'}
           >
-            {busy ? <Skeleton className="h-4 w-28" /> : court ? 'Save changes' : 'Publish venue'}
+            {court ? 'Save changes' : 'Publish venue'}
           </Button>
         </fieldset>
       </form>

@@ -18,6 +18,7 @@ import {
 import toast from 'react-hot-toast';
 import { authClient } from '@/lib/auth-client';
 import { Button } from '@/components/ui/button';
+import { AsyncButton } from '@/components/ui/async-button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -156,14 +157,14 @@ export function AdminUserManagement() {
             >
               Search
             </Button>
-            <Button
+            <AsyncButton
               variant="secondary"
               size="icon"
               aria-label="Refresh users"
-              onClick={() => void load()}
+              onClick={() => load()}
             >
               <RefreshCw size={16} />
-            </Button>
+            </AsyncButton>
           </div>
         </div>
         <div className="mt-6">
@@ -362,13 +363,13 @@ export function AdminUserManagement() {
                       {new Date(session.expiresAt).toLocaleString()}
                     </p>
                   </div>
-                  <Button
+                  <AsyncButton
                     size="sm"
                     variant="danger"
-                    onClick={() => void revokeSession(session.token)}
+                    onClick={() => revokeSession(session.token)}
                   >
                     Revoke
-                  </Button>
+                  </AsyncButton>
                 </div>
               ))
             )}

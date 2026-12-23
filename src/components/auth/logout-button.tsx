@@ -3,7 +3,8 @@
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { authClient } from '@/lib/auth-client';
-import { Button } from '@/components/ui/button';
+
+import { AsyncButton } from '@/components/ui/async-button';
 import { LogOut } from 'lucide-react';
 
 export function LogoutButton({
@@ -23,8 +24,15 @@ export function LogoutButton({
   }
 
   return (
-    <Button className={className} variant="danger" size="sm" type="button" onClick={handleLogout}>
+    <AsyncButton
+      aria-label="Log out"
+      className={className}
+      variant="danger"
+      size="sm"
+      type="button"
+      onClick={handleLogout}
+    >
       {icononly ? <LogOut size={14} /> : 'Log out'}
-    </Button>
+    </AsyncButton>
   );
 }

@@ -6,6 +6,7 @@ import { KeyRound, LockKeyhole, LogOut, ShieldCheck, UserRound } from 'lucide-re
 import toast from 'react-hot-toast';
 import { authClient } from '@/lib/auth-client';
 import { Button } from '@/components/ui/button';
+import { AsyncButton } from '@/components/ui/async-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { uploadToImageKit } from '@/lib/imagekit';
@@ -124,7 +125,7 @@ function ProfileDetails({
         <p className="-mt-2 text-xs leading-5 text-muted-foreground">
           Email changes stay disabled until a Better Auth verification-email flow is configured.
         </p>
-        <Button className="h-11 w-fit px-5" type="submit" disabled={isSaving}>
+        <Button className="h-11 w-fit px-5" type="submit" loading={isSaving || isUploading}>
           {isSaving ? 'Saving…' : 'Save profile'}
         </Button>
       </form>
@@ -146,15 +147,21 @@ export function DashboardSettings() {
       expiresAt: Date | string;
     }>
   >([]);
-  async function loadSessions() {
-    const result = await authClient.listSessions();
-    if (!result.error && result.data) setSessions(result.data as typeof sessions);
-  }
+  const [sessionsRevision, refreshSessions] = useState(0);
   useEffect(() => {
-    void loadSessions();
-  }, []);
+    let active = true;
+    authClient.listSessions().then(({ data, error }) => {
+      if (!active) return;
+      if (error) toast.error('Unable to retrieve sessions.');
+      else if (data) setSessions(data);
+    });
+    return () => {
+      active = false;
+    };
+  }, [sessionsRevision]);
 
   async function handlePasswordSubmit(event: React.FormEvent<HTMLFormElement>) {
+    const element = event.currentTarget;
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const currentPassword = String(form.get('currentPassword'));
@@ -175,7 +182,7 @@ export function DashboardSettings() {
       toast.error('Unable to change your password. Check your current password.');
       return;
     }
-    event.currentTarget.reset();
+    element.reset();
     toast.success('Password changed and other sessions revoked.');
   }
 
@@ -186,7 +193,7 @@ export function DashboardSettings() {
       return;
     }
     toast.success('Other sessions have been revoked.');
-    await loadSessions();
+    refreshSessions((n) => n + 1);
   }
   async function handleRevokeSession(token: string) {
     const { error } = await authClient.revokeSession({ token });
@@ -195,7 +202,7 @@ export function DashboardSettings() {
       return;
     }
     toast.success('Session revoked.');
-    await loadSessions();
+    refreshSessions((n) => n + 1);
   }
 
   async function handleSignOutEverywhere() {
@@ -257,7 +264,7 @@ export function DashboardSettings() {
                 required
               />
             </Label>
-            <Button className="h-11 w-full" type="submit" disabled={isChangingPassword}>
+            <Button className="h-11 w-full" type="submit" loading={isChangingPassword}>
               {isChangingPassword ? 'Changing password…' : 'Change password'}
             </Button>
           </form>
@@ -274,7 +281,10 @@ export function DashboardSettings() {
           </div>
           <div className="mt-6 grid gap-3">
             {sessions.length === 0 ? (
-              <div className="grid gap-3"><Skeleton className="h-20 w-full" /><Skeleton className="h-20 w-full" /></div>
+              <div className="grid gap-3">
+                <Skeleton className="h-20 w-full" />
+                <Skeleton className="h-20 w-full" />
+              </div>
             ) : (
               sessions.map((item) => (
                 <div
@@ -288,25 +298,25 @@ export function DashboardSettings() {
                       {new Date(item.expiresAt).toLocaleDateString()}
                     </p>
                   </div>
-                  <Button
+                  <AsyncButton
                     variant="danger"
                     size="sm"
                     type="button"
-                    onClick={() => void handleRevokeSession(item.token)}
+                    onClick={() => handleRevokeSession(item.token)}
                   >
                     Revoke
-                  </Button>
+                  </AsyncButton>
                 </div>
               ))
             )}
-            <Button
+            <AsyncButton
               variant="soft"
               className="h-11 w-full"
               type="button"
               onClick={handleRevokeOtherSessions}
             >
               Revoke other sessions
-            </Button>
+            </AsyncButton>
           </div>
         </section>
         <section className="rounded-xl border border-red-200 bg-red-50 p-6 sm:p-7">
@@ -319,14 +329,14 @@ export function DashboardSettings() {
               <p className="text-sm text-red-800/70">Revoke every session and return to login.</p>
             </div>
           </div>
-          <Button
+          <AsyncButton
             variant="danger"
             className="mt-5 h-11 w-full"
             type="button"
             onClick={handleSignOutEverywhere}
           >
             <LogOut size={16} /> Sign out all sessions
-          </Button>
+          </AsyncButton>
         </section>
       </div>
     </div>
