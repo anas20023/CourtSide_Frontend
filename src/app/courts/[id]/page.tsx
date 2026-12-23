@@ -1,3 +1,4 @@
+import { MarkdownDescription } from '@/components/markdown-description';
 import { connection } from 'next/server';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -67,9 +68,7 @@ async function CourtDetailContent({
               <MapPin size={17} /> {court.address}, {court.area}
             </p>
             <p className="mt-2 text-sm font-semibold">{court.surface}</p>
-            <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
-              {court.description}
-            </p>
+            <MarkdownDescription source={court.description} className="mt-3" />
             <BookingDate day={day} today={today} />
             <CourtSlots key={day} court={court} initialTime={court.fetchedAt} />
           </div>

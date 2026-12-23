@@ -1,10 +1,10 @@
 'use client';
 
+import { MarkdownDescription } from '@/components/markdown-description';
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import MDEditor from '@uiw/react-md-editor';
 import '@uiw/react-md-editor/markdown-editor.css';
-import '@uiw/react-markdown-preview/markdown.css';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -145,6 +145,7 @@ export function ProviderInterestForm() {
                       value={description}
                       onChange={(value) => setDescription(value ?? '')}
                       preview="edit"
+                      components={{ preview: (source) => <MarkdownDescription source={source} /> }}
                       hideToolbar={false}
                       visibleDragbar={false}
                       textareaProps={{
@@ -169,10 +170,7 @@ export function ProviderInterestForm() {
                 </p>
                 <div className="mt-4 min-h-48 rounded-lg bg-background p-4">
                   {description.trim() ? (
-                    <MDEditor.Markdown
-                      source={description}
-                      style={{ backgroundColor: 'transparent' }}
-                    />
+                    <MarkdownDescription source={description} />
                   ) : (
                     <p className="text-sm leading-6 text-muted-foreground">
                       Your formatted description will appear here as you write.

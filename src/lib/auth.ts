@@ -4,7 +4,7 @@ import { nextCookies } from 'better-auth/next-js';
 import { prisma } from '@/lib/prisma';
 import { jwt } from 'better-auth/plugins';
 import nodemailer from 'nodemailer';
-import { renderCourtSideEmail } from '@/lib/email-template';
+import { emailLogo, renderCourtSideEmail } from '@/lib/email-template';
 import { admin } from 'better-auth/plugins';
 const mailer =
   process.env.SMTP_HOST &&
@@ -48,6 +48,7 @@ export const auth = betterAuth({
           to: user.email,
           subject: 'Reset your CourtSide password',
           text: `Reset your password: ${url}`,
+          attachments: [emailLogo],
           html: renderCourtSideEmail({
             eyebrow: 'Account security',
             title: 'Reset your password.',
@@ -67,6 +68,7 @@ export const auth = betterAuth({
           to: user.email,
           subject: 'Verify your CourtSide email',
           text: `Verify your email: ${url}`,
+          attachments: [emailLogo],
           html: renderCourtSideEmail({
             eyebrow: 'Welcome to CourtSide',
             title: 'Verify your email.',

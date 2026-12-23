@@ -1,5 +1,6 @@
 'use client';
 
+import { MarkdownDescription } from '@/components/markdown-description';
 import { Activity, ShieldCheck, UsersRound } from 'lucide-react';
 import { DashboardShell, DashboardStat } from './dashboard-shell';
 import { useEffect, useState } from 'react';
@@ -83,9 +84,10 @@ export function AdminDashboardLegacy() {
                     </div>
                     <span className="text-xs font-bold">{application.status}</span>
                   </div>
-                  <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">
-                    {application.descriptionMarkdown}
-                  </p>
+                  <MarkdownDescription
+                    source={application.descriptionMarkdown}
+                    className="mt-3 line-clamp-3"
+                  />
                   {application.status === 'PENDING' && (
                     <div className="mt-4 flex gap-2">
                       <AsyncButton
@@ -322,9 +324,10 @@ export function AdminDashboard() {
                         </p>
                       </td>
                       <td className="max-w-100 px-5 py-4">
-                        <p className="line-clamp-2 text-muted-foreground">
-                          {application.descriptionMarkdown}
-                        </p>
+                        <MarkdownDescription
+                          source={application.descriptionMarkdown}
+                          className="line-clamp-2"
+                        />
                         <button
                           className="mt-1 text-xs font-bold text-brand hover:underline"
                           type="button"
@@ -475,9 +478,7 @@ export function AdminDashboard() {
           </div>
           <div>
             <p className="font-bold">Description</p>
-            <p className="mt-1 whitespace-pre-wrap leading-6 text-muted-foreground">
-              {selected?.descriptionMarkdown}
-            </p>
+            <MarkdownDescription source={selected?.descriptionMarkdown} className="mt-1" />
           </div>
           <Button variant="soft" type="button" onClick={() => setSelected(null)}>
             Close
