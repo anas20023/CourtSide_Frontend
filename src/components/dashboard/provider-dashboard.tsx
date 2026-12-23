@@ -5,6 +5,7 @@ import { ArrowUpRight, BarChart3, CircleCheck, Plus } from 'lucide-react';
 import { DashboardShell, DashboardStat } from './dashboard-shell';
 import { useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
+import { ProviderCourtManager } from './provider-court-manager';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 export function ProviderDashboardLegacy() {
@@ -125,6 +126,7 @@ export function ProviderDashboard() {
             View public courts
           </Link>
         </article>
+        <ProviderCourtManager />
       </section>
     </DashboardShell>
   );

@@ -21,6 +21,7 @@ import {
 } from 'recharts';
 import toast from 'react-hot-toast';
 import { useSearchParams } from 'next/navigation';
+import { AdminUsersPanel } from './admin-users-panel';
 type Application = {
   id: string;
   location: string;
@@ -400,6 +401,7 @@ export function AdminDashboard() {
           )}
         </section>
       )}
+      {view === 'overview' && <AdminUsersPanel />}
       <Modal
         open={Boolean(selected && modal)}
         title={modal === 'reject' ? 'Reject application' : 'Approve application'}

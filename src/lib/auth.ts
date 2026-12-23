@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { jwt } from 'better-auth/plugins';
 import nodemailer from 'nodemailer';
 import { renderCourtSideEmail } from '@/lib/email-template';
+import { admin } from 'better-auth/plugins';
 const mailer =
   process.env.SMTP_HOST &&
   process.env.SMTP_USER &&
@@ -81,7 +82,7 @@ export const auth = betterAuth({
       '/api/auth/sign-up/email': { window: 60, max: 3 },
     },
   },
-  plugins: [jwt(), nextCookies()],
+  plugins: [jwt(), admin(), nextCookies()],
 });
 
 export type Session = typeof auth.$Infer.Session;

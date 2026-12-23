@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { KeyRound, LockKeyhole, LogOut, ShieldCheck, UserRound } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -8,6 +8,7 @@ import { authClient } from '@/lib/auth-client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { uploadToImageKit } from '@/lib/imagekit';
 
 type ProfileUser = { name: string; email: string; image?: string | null } | undefined;
 
@@ -18,6 +19,7 @@ function ProfileDetails({
   const [name, setName] = useState(user?.name ?? '');
   const [image, setImage] = useState(user?.image ?? '');
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,6 +35,25 @@ function ProfileDetails({
     }
     await refetch();
     toast.success('Profile updated.');
+  }
+
+  async function handleImageUpload(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) {
+      toast.error('Choose an image up to 5 MB.');
+      return;
+    }
+    setIsUploading(true);
+    try {
+      const uploaded = await uploadToImageKit(file, '/courtside/profiles');
+      setImage(uploaded.url);
+      toast.success('Image uploaded. Save your profile to apply it.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Unable to upload image.');
+    } finally {
+      setIsUploading(false);
+    }
   }
 
   return (
@@ -63,7 +84,7 @@ function ProfileDetails({
           <div>
             <p className="text-sm font-bold">Profile image</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Use a public image URL for your avatar.
+              Upload a JPG, PNG, or WebP up to 5 MB.
             </p>
           </div>
         </div>
@@ -78,7 +99,7 @@ function ProfileDetails({
           />
         </Label>
         <Label>
-          Profile image URL
+          Profile image URL or upload
           <Input
             className="mt-2 h-11"
             value={image}
@@ -87,6 +108,14 @@ function ProfileDetails({
             placeholder="https://..."
           />
         </Label>
+        <Input
+          className="h-11"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(event) => void handleImageUpload(event)}
+          disabled={isUploading}
+          aria-label="Upload profile image"
+        />
         <Label>
           Email address
           <Input className="mt-2 h-11 bg-court-wash" value={user?.email ?? ''} readOnly disabled />
@@ -107,6 +136,22 @@ export function DashboardSettings() {
   const { data: session, refetch } = authClient.useSession();
   const user = session?.user;
   const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [sessions, setSessions] = useState<
+    Array<{
+      id: string;
+      token: string;
+      userAgent?: string | null;
+      ipAddress?: string | null;
+      expiresAt: Date | string;
+    }>
+  >([]);
+  async function loadSessions() {
+    const result = await authClient.listSessions();
+    if (!result.error && result.data) setSessions(result.data as typeof sessions);
+  }
+  useEffect(() => {
+    void loadSessions();
+  }, []);
 
   async function handlePasswordSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -140,6 +185,16 @@ export function DashboardSettings() {
       return;
     }
     toast.success('Other sessions have been revoked.');
+    await loadSessions();
+  }
+  async function handleRevokeSession(token: string) {
+    const { error } = await authClient.revokeSession({ token });
+    if (error) {
+      toast.error('Unable to revoke this session.');
+      return;
+    }
+    toast.success('Session revoked.');
+    await loadSessions();
   }
 
   async function handleSignOutEverywhere() {
@@ -217,13 +272,34 @@ export function DashboardSettings() {
             </div>
           </div>
           <div className="mt-6 grid gap-3">
-            <div className="flex items-center justify-between gap-4 rounded-lg bg-court-wash p-4">
-              <div>
-                <p className="text-sm font-bold">Current session</p>
-                <p className="mt-1 text-xs text-muted-foreground">Protected by Better Auth</p>
-              </div>
-              <span className="text-xs font-bold text-brand">Active</span>
-            </div>
+            {sessions.length === 0 ? (
+              <p className="rounded-lg bg-court-wash p-4 text-sm text-muted-foreground">
+                Loading active sessions…
+              </p>
+            ) : (
+              sessions.map((item) => (
+                <div
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-court-wash p-4"
+                  key={item.id}
+                >
+                  <div>
+                    <p className="text-sm font-bold">{item.userAgent || 'Browser session'}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {item.ipAddress || 'IP unavailable'} · Expires{' '}
+                      {new Date(item.expiresAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    type="button"
+                    onClick={() => void handleRevokeSession(item.token)}
+                  >
+                    Revoke
+                  </Button>
+                </div>
+              ))
+            )}
             <Button
               variant="soft"
               className="h-11 w-full"

@@ -1,0 +1,23 @@
+import { NextResponse } from 'next/server';
+import ImageKit from 'imagekit';
+import { auth } from '@/lib/auth';
+export async function GET(request: Request) {
+  const session = await auth.api.getSession({ headers: request.headers });
+  if (!session?.user)
+    return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+  if (
+    !process.env.IMAGEKIT_PUBLIC_KEY ||
+    !process.env.IMAGEKIT_PRIVATE_KEY ||
+    !process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT
+  )
+    return NextResponse.json({ error: 'Image uploads are not configured yet.' }, { status: 503 });
+  const imageKit = new ImageKit({
+    publicKey: process.env.IMAGEKIT_PUBLIC_KEY,
+    privateKey: process.env.IMAGEKIT_PRIVATE_KEY,
+    urlEndpoint: process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT,
+  });
+  return NextResponse.json({
+    ...imageKit.getAuthenticationParameters(),
+    publicKey: process.env.IMAGEKIT_PUBLIC_KEY,
+  });
+}
