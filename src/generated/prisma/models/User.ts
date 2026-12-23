@@ -235,6 +235,7 @@ export type UserWhereInput = {
   services?: Prisma.ServiceListRelationFilter
   bookings?: Prisma.BookingListRelationFilter
   providerInterest?: Prisma.XOR<Prisma.ProviderInterestNullableScalarRelationFilter, Prisma.ProviderInterestWhereInput> | null
+  courts?: Prisma.CourtListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -254,6 +255,7 @@ export type UserOrderByWithRelationInput = {
   services?: Prisma.ServiceOrderByRelationAggregateInput
   bookings?: Prisma.BookingOrderByRelationAggregateInput
   providerInterest?: Prisma.ProviderInterestOrderByWithRelationInput
+  courts?: Prisma.CourtOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -276,6 +278,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   services?: Prisma.ServiceListRelationFilter
   bookings?: Prisma.BookingListRelationFilter
   providerInterest?: Prisma.XOR<Prisma.ProviderInterestNullableScalarRelationFilter, Prisma.ProviderInterestWhereInput> | null
+  courts?: Prisma.CourtListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -329,6 +332,7 @@ export type UserCreateInput = {
   services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
   bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
   providerInterest?: Prisma.ProviderInterestCreateNestedOneWithoutUserInput
+  courts?: Prisma.CourtCreateNestedManyWithoutProviderInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -348,6 +352,7 @@ export type UserUncheckedCreateInput = {
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
   providerInterest?: Prisma.ProviderInterestUncheckedCreateNestedOneWithoutUserInput
+  courts?: Prisma.CourtUncheckedCreateNestedManyWithoutProviderInput
 }
 
 export type UserUpdateInput = {
@@ -367,6 +372,7 @@ export type UserUpdateInput = {
   services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
   providerInterest?: Prisma.ProviderInterestUpdateOneWithoutUserNestedInput
+  courts?: Prisma.CourtUpdateManyWithoutProviderNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -386,6 +392,7 @@ export type UserUncheckedUpdateInput = {
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
   providerInterest?: Prisma.ProviderInterestUncheckedUpdateOneWithoutUserNestedInput
+  courts?: Prisma.CourtUncheckedUpdateManyWithoutProviderNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -523,6 +530,20 @@ export type UserUpdateOneRequiredWithoutProviderInterestNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutProviderInterestInput, Prisma.UserUpdateWithoutProviderInterestInput>, Prisma.UserUncheckedUpdateWithoutProviderInterestInput>
 }
 
+export type UserCreateNestedOneWithoutCourtsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCourtsInput, Prisma.UserUncheckedCreateWithoutCourtsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCourtsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCourtsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCourtsInput, Prisma.UserUncheckedCreateWithoutCourtsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCourtsInput
+  upsert?: Prisma.UserUpsertWithoutCourtsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCourtsInput, Prisma.UserUpdateWithoutCourtsInput>, Prisma.UserUncheckedUpdateWithoutCourtsInput>
+}
+
 export type UserCreateNestedOneWithoutSessionsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutSessionsInput, Prisma.UserUncheckedCreateWithoutSessionsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutSessionsInput
@@ -567,6 +588,7 @@ export type UserCreateWithoutServicesInput = {
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
   providerInterest?: Prisma.ProviderInterestCreateNestedOneWithoutUserInput
+  courts?: Prisma.CourtCreateNestedManyWithoutProviderInput
 }
 
 export type UserUncheckedCreateWithoutServicesInput = {
@@ -585,6 +607,7 @@ export type UserUncheckedCreateWithoutServicesInput = {
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
   providerInterest?: Prisma.ProviderInterestUncheckedCreateNestedOneWithoutUserInput
+  courts?: Prisma.CourtUncheckedCreateNestedManyWithoutProviderInput
 }
 
 export type UserCreateOrConnectWithoutServicesInput = {
@@ -619,6 +642,7 @@ export type UserUpdateWithoutServicesInput = {
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
   providerInterest?: Prisma.ProviderInterestUpdateOneWithoutUserNestedInput
+  courts?: Prisma.CourtUpdateManyWithoutProviderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutServicesInput = {
@@ -637,6 +661,7 @@ export type UserUncheckedUpdateWithoutServicesInput = {
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
   providerInterest?: Prisma.ProviderInterestUncheckedUpdateOneWithoutUserNestedInput
+  courts?: Prisma.CourtUncheckedUpdateManyWithoutProviderNestedInput
 }
 
 export type UserCreateWithoutBookingsInput = {
@@ -655,6 +680,7 @@ export type UserCreateWithoutBookingsInput = {
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
   providerInterest?: Prisma.ProviderInterestCreateNestedOneWithoutUserInput
+  courts?: Prisma.CourtCreateNestedManyWithoutProviderInput
 }
 
 export type UserUncheckedCreateWithoutBookingsInput = {
@@ -673,6 +699,7 @@ export type UserUncheckedCreateWithoutBookingsInput = {
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
   providerInterest?: Prisma.ProviderInterestUncheckedCreateNestedOneWithoutUserInput
+  courts?: Prisma.CourtUncheckedCreateNestedManyWithoutProviderInput
 }
 
 export type UserCreateOrConnectWithoutBookingsInput = {
@@ -707,6 +734,7 @@ export type UserUpdateWithoutBookingsInput = {
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
   providerInterest?: Prisma.ProviderInterestUpdateOneWithoutUserNestedInput
+  courts?: Prisma.CourtUpdateManyWithoutProviderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBookingsInput = {
@@ -725,6 +753,7 @@ export type UserUncheckedUpdateWithoutBookingsInput = {
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
   providerInterest?: Prisma.ProviderInterestUncheckedUpdateOneWithoutUserNestedInput
+  courts?: Prisma.CourtUncheckedUpdateManyWithoutProviderNestedInput
 }
 
 export type UserCreateWithoutProviderInterestInput = {
@@ -743,6 +772,7 @@ export type UserCreateWithoutProviderInterestInput = {
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
   bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
+  courts?: Prisma.CourtCreateNestedManyWithoutProviderInput
 }
 
 export type UserUncheckedCreateWithoutProviderInterestInput = {
@@ -761,6 +791,7 @@ export type UserUncheckedCreateWithoutProviderInterestInput = {
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
+  courts?: Prisma.CourtUncheckedCreateNestedManyWithoutProviderInput
 }
 
 export type UserCreateOrConnectWithoutProviderInterestInput = {
@@ -795,6 +826,7 @@ export type UserUpdateWithoutProviderInterestInput = {
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
+  courts?: Prisma.CourtUpdateManyWithoutProviderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProviderInterestInput = {
@@ -813,6 +845,99 @@ export type UserUncheckedUpdateWithoutProviderInterestInput = {
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
+  courts?: Prisma.CourtUncheckedUpdateManyWithoutProviderNestedInput
+}
+
+export type UserCreateWithoutCourtsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  role?: $Enums.Role
+  banned?: boolean
+  banReason?: string | null
+  banExpires?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
+  providerInterest?: Prisma.ProviderInterestCreateNestedOneWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutCourtsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  role?: $Enums.Role
+  banned?: boolean
+  banReason?: string | null
+  banExpires?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
+  providerInterest?: Prisma.ProviderInterestUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCourtsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCourtsInput, Prisma.UserUncheckedCreateWithoutCourtsInput>
+}
+
+export type UserUpsertWithoutCourtsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCourtsInput, Prisma.UserUncheckedUpdateWithoutCourtsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCourtsInput, Prisma.UserUncheckedCreateWithoutCourtsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCourtsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCourtsInput, Prisma.UserUncheckedUpdateWithoutCourtsInput>
+}
+
+export type UserUpdateWithoutCourtsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  banned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
+  providerInterest?: Prisma.ProviderInterestUpdateOneWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCourtsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  banned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  banReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
+  providerInterest?: Prisma.ProviderInterestUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -831,6 +956,7 @@ export type UserCreateWithoutSessionsInput = {
   services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
   bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
   providerInterest?: Prisma.ProviderInterestCreateNestedOneWithoutUserInput
+  courts?: Prisma.CourtCreateNestedManyWithoutProviderInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -849,6 +975,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
   providerInterest?: Prisma.ProviderInterestUncheckedCreateNestedOneWithoutUserInput
+  courts?: Prisma.CourtUncheckedCreateNestedManyWithoutProviderInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -883,6 +1010,7 @@ export type UserUpdateWithoutSessionsInput = {
   services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
   providerInterest?: Prisma.ProviderInterestUpdateOneWithoutUserNestedInput
+  courts?: Prisma.CourtUpdateManyWithoutProviderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -901,6 +1029,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
   providerInterest?: Prisma.ProviderInterestUncheckedUpdateOneWithoutUserNestedInput
+  courts?: Prisma.CourtUncheckedUpdateManyWithoutProviderNestedInput
 }
 
 export type UserCreateWithoutAccountsInput = {
@@ -919,6 +1048,7 @@ export type UserCreateWithoutAccountsInput = {
   services?: Prisma.ServiceCreateNestedManyWithoutProviderInput
   bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
   providerInterest?: Prisma.ProviderInterestCreateNestedOneWithoutUserInput
+  courts?: Prisma.CourtCreateNestedManyWithoutProviderInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -937,6 +1067,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutProviderInput
   bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
   providerInterest?: Prisma.ProviderInterestUncheckedCreateNestedOneWithoutUserInput
+  courts?: Prisma.CourtUncheckedCreateNestedManyWithoutProviderInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -971,6 +1102,7 @@ export type UserUpdateWithoutAccountsInput = {
   services?: Prisma.ServiceUpdateManyWithoutProviderNestedInput
   bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
   providerInterest?: Prisma.ProviderInterestUpdateOneWithoutUserNestedInput
+  courts?: Prisma.CourtUpdateManyWithoutProviderNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -989,6 +1121,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   services?: Prisma.ServiceUncheckedUpdateManyWithoutProviderNestedInput
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
   providerInterest?: Prisma.ProviderInterestUncheckedUpdateOneWithoutUserNestedInput
+  courts?: Prisma.CourtUncheckedUpdateManyWithoutProviderNestedInput
 }
 
 
@@ -1001,6 +1134,7 @@ export type UserCountOutputType = {
   accounts: number
   services: number
   bookings: number
+  courts: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1008,6 +1142,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   accounts?: boolean | UserCountOutputTypeCountAccountsArgs
   services?: boolean | UserCountOutputTypeCountServicesArgs
   bookings?: boolean | UserCountOutputTypeCountBookingsArgs
+  courts?: boolean | UserCountOutputTypeCountCourtsArgs
 }
 
 /**
@@ -1048,6 +1183,13 @@ export type UserCountOutputTypeCountBookingsArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.BookingWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCourtsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CourtWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1066,6 +1208,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   services?: boolean | Prisma.User$servicesArgs<ExtArgs>
   bookings?: boolean | Prisma.User$bookingsArgs<ExtArgs>
   providerInterest?: boolean | Prisma.User$providerInterestArgs<ExtArgs>
+  courts?: boolean | Prisma.User$courtsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1118,6 +1261,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   services?: boolean | Prisma.User$servicesArgs<ExtArgs>
   bookings?: boolean | Prisma.User$bookingsArgs<ExtArgs>
   providerInterest?: boolean | Prisma.User$providerInterestArgs<ExtArgs>
+  courts?: boolean | Prisma.User$courtsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1131,6 +1275,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     services: Prisma.$ServicePayload<ExtArgs>[]
     bookings: Prisma.$BookingPayload<ExtArgs>[]
     providerInterest: Prisma.$ProviderInterestPayload<ExtArgs> | null
+    courts: Prisma.$CourtPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1543,6 +1688,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   services<T extends Prisma.User$servicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$servicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   bookings<T extends Prisma.User$bookingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$bookingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   providerInterest<T extends Prisma.User$providerInterestArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$providerInterestArgs<ExtArgs>>): Prisma.Prisma__ProviderInterestClient<runtime.Types.Result.GetResult<Prisma.$ProviderInterestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  courts<T extends Prisma.User$courtsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$courtsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CourtPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2088,6 +2234,30 @@ export type User$providerInterestArgs<ExtArgs extends runtime.Types.Extensions.I
    */
   include?: Prisma.ProviderInterestInclude<ExtArgs> | null
   where?: Prisma.ProviderInterestWhereInput
+}
+
+/**
+ * User.courts
+ */
+export type User$courtsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Court
+   */
+  select?: Prisma.CourtSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Court
+   */
+  omit?: Prisma.CourtOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CourtInclude<ExtArgs> | null
+  where?: Prisma.CourtWhereInput
+  orderBy?: Prisma.CourtOrderByWithRelationInput | Prisma.CourtOrderByWithRelationInput[]
+  cursor?: Prisma.CourtWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CourtScalarFieldEnum | Prisma.CourtScalarFieldEnum[]
 }
 
 /**

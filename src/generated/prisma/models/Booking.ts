@@ -28,6 +28,7 @@ export type BookingMinAggregateOutputType = {
   id: string | null
   userId: string | null
   slotId: string | null
+  courtSlotId: string | null
   idempotencyKey: string | null
   status: $Enums.BookingStatus | null
   holdExpiresAt: Date | null
@@ -39,6 +40,7 @@ export type BookingMaxAggregateOutputType = {
   id: string | null
   userId: string | null
   slotId: string | null
+  courtSlotId: string | null
   idempotencyKey: string | null
   status: $Enums.BookingStatus | null
   holdExpiresAt: Date | null
@@ -50,6 +52,7 @@ export type BookingCountAggregateOutputType = {
   id: number
   userId: number
   slotId: number
+  courtSlotId: number
   idempotencyKey: number
   status: number
   holdExpiresAt: number
@@ -63,6 +66,7 @@ export type BookingMinAggregateInputType = {
   id?: true
   userId?: true
   slotId?: true
+  courtSlotId?: true
   idempotencyKey?: true
   status?: true
   holdExpiresAt?: true
@@ -74,6 +78,7 @@ export type BookingMaxAggregateInputType = {
   id?: true
   userId?: true
   slotId?: true
+  courtSlotId?: true
   idempotencyKey?: true
   status?: true
   holdExpiresAt?: true
@@ -85,6 +90,7 @@ export type BookingCountAggregateInputType = {
   id?: true
   userId?: true
   slotId?: true
+  courtSlotId?: true
   idempotencyKey?: true
   status?: true
   holdExpiresAt?: true
@@ -168,7 +174,8 @@ export type BookingGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 export type BookingGroupByOutputType = {
   id: string
   userId: string
-  slotId: string
+  slotId: string | null
+  courtSlotId: string | null
   idempotencyKey: string
   status: $Enums.BookingStatus
   holdExpiresAt: Date
@@ -200,21 +207,24 @@ export type BookingWhereInput = {
   NOT?: Prisma.BookingWhereInput | Prisma.BookingWhereInput[]
   id?: Prisma.StringFilter<"Booking"> | string
   userId?: Prisma.StringFilter<"Booking"> | string
-  slotId?: Prisma.StringFilter<"Booking"> | string
+  slotId?: Prisma.StringNullableFilter<"Booking"> | string | null
+  courtSlotId?: Prisma.StringNullableFilter<"Booking"> | string | null
   idempotencyKey?: Prisma.StringFilter<"Booking"> | string
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
   holdExpiresAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  slot?: Prisma.XOR<Prisma.SlotScalarRelationFilter, Prisma.SlotWhereInput>
+  slot?: Prisma.XOR<Prisma.SlotNullableScalarRelationFilter, Prisma.SlotWhereInput> | null
+  courtSlot?: Prisma.XOR<Prisma.CourtSlotNullableScalarRelationFilter, Prisma.CourtSlotWhereInput> | null
   payment?: Prisma.XOR<Prisma.PaymentNullableScalarRelationFilter, Prisma.PaymentWhereInput> | null
 }
 
 export type BookingOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  slotId?: Prisma.SortOrder
+  slotId?: Prisma.SortOrderInput | Prisma.SortOrder
+  courtSlotId?: Prisma.SortOrderInput | Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   status?: Prisma.SortOrder
   holdExpiresAt?: Prisma.SortOrder
@@ -222,12 +232,14 @@ export type BookingOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   slot?: Prisma.SlotOrderByWithRelationInput
+  courtSlot?: Prisma.CourtSlotOrderByWithRelationInput
   payment?: Prisma.PaymentOrderByWithRelationInput
 }
 
 export type BookingWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   slotId?: string
+  courtSlotId?: string
   userId_idempotencyKey?: Prisma.BookingUserIdIdempotencyKeyCompoundUniqueInput
   AND?: Prisma.BookingWhereInput | Prisma.BookingWhereInput[]
   OR?: Prisma.BookingWhereInput[]
@@ -239,14 +251,16 @@ export type BookingWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  slot?: Prisma.XOR<Prisma.SlotScalarRelationFilter, Prisma.SlotWhereInput>
+  slot?: Prisma.XOR<Prisma.SlotNullableScalarRelationFilter, Prisma.SlotWhereInput> | null
+  courtSlot?: Prisma.XOR<Prisma.CourtSlotNullableScalarRelationFilter, Prisma.CourtSlotWhereInput> | null
   payment?: Prisma.XOR<Prisma.PaymentNullableScalarRelationFilter, Prisma.PaymentWhereInput> | null
-}, "id" | "userId_idempotencyKey" | "slotId">
+}, "id" | "userId_idempotencyKey" | "slotId" | "courtSlotId">
 
 export type BookingOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  slotId?: Prisma.SortOrder
+  slotId?: Prisma.SortOrderInput | Prisma.SortOrder
+  courtSlotId?: Prisma.SortOrderInput | Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   status?: Prisma.SortOrder
   holdExpiresAt?: Prisma.SortOrder
@@ -263,7 +277,8 @@ export type BookingScalarWhereWithAggregatesInput = {
   NOT?: Prisma.BookingScalarWhereWithAggregatesInput | Prisma.BookingScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Booking"> | string
   userId?: Prisma.StringWithAggregatesFilter<"Booking"> | string
-  slotId?: Prisma.StringWithAggregatesFilter<"Booking"> | string
+  slotId?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
+  courtSlotId?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
   idempotencyKey?: Prisma.StringWithAggregatesFilter<"Booking"> | string
   status?: Prisma.EnumBookingStatusWithAggregatesFilter<"Booking"> | $Enums.BookingStatus
   holdExpiresAt?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
@@ -279,14 +294,16 @@ export type BookingCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutBookingsInput
-  slot: Prisma.SlotCreateNestedOneWithoutBookingsInput
+  slot?: Prisma.SlotCreateNestedOneWithoutBookingsInput
+  courtSlot?: Prisma.CourtSlotCreateNestedOneWithoutBookingsInput
   payment?: Prisma.PaymentCreateNestedOneWithoutBookingInput
 }
 
 export type BookingUncheckedCreateInput = {
   id?: string
   userId: string
-  slotId: string
+  slotId?: string | null
+  courtSlotId?: string | null
   idempotencyKey: string
   status?: $Enums.BookingStatus
   holdExpiresAt: Date | string
@@ -303,14 +320,16 @@ export type BookingUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
-  slot?: Prisma.SlotUpdateOneRequiredWithoutBookingsNestedInput
+  slot?: Prisma.SlotUpdateOneWithoutBookingsNestedInput
+  courtSlot?: Prisma.CourtSlotUpdateOneWithoutBookingsNestedInput
   payment?: Prisma.PaymentUpdateOneWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  slotId?: Prisma.StringFieldUpdateOperationsInput | string
+  slotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courtSlotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   holdExpiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -322,7 +341,8 @@ export type BookingUncheckedUpdateInput = {
 export type BookingCreateManyInput = {
   id?: string
   userId: string
-  slotId: string
+  slotId?: string | null
+  courtSlotId?: string | null
   idempotencyKey: string
   status?: $Enums.BookingStatus
   holdExpiresAt: Date | string
@@ -342,7 +362,8 @@ export type BookingUpdateManyMutationInput = {
 export type BookingUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  slotId?: Prisma.StringFieldUpdateOperationsInput | string
+  slotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courtSlotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   holdExpiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -369,6 +390,7 @@ export type BookingCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   slotId?: Prisma.SortOrder
+  courtSlotId?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   status?: Prisma.SortOrder
   holdExpiresAt?: Prisma.SortOrder
@@ -380,6 +402,7 @@ export type BookingMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   slotId?: Prisma.SortOrder
+  courtSlotId?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   status?: Prisma.SortOrder
   holdExpiresAt?: Prisma.SortOrder
@@ -391,6 +414,7 @@ export type BookingMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   slotId?: Prisma.SortOrder
+  courtSlotId?: Prisma.SortOrder
   idempotencyKey?: Prisma.SortOrder
   status?: Prisma.SortOrder
   holdExpiresAt?: Prisma.SortOrder
@@ -449,6 +473,10 @@ export type EnumBookingStatusFieldUpdateOperationsInput = {
   set?: $Enums.BookingStatus
 }
 
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
+}
+
 export type BookingCreateNestedOneWithoutPaymentInput = {
   create?: Prisma.XOR<Prisma.BookingCreateWithoutPaymentInput, Prisma.BookingUncheckedCreateWithoutPaymentInput>
   connectOrCreate?: Prisma.BookingCreateOrConnectWithoutPaymentInput
@@ -505,6 +533,48 @@ export type BookingUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.BookingScalarWhereInput | Prisma.BookingScalarWhereInput[]
 }
 
+export type BookingCreateNestedManyWithoutCourtSlotInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutCourtSlotInput, Prisma.BookingUncheckedCreateWithoutCourtSlotInput> | Prisma.BookingCreateWithoutCourtSlotInput[] | Prisma.BookingUncheckedCreateWithoutCourtSlotInput[]
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutCourtSlotInput | Prisma.BookingCreateOrConnectWithoutCourtSlotInput[]
+  createMany?: Prisma.BookingCreateManyCourtSlotInputEnvelope
+  connect?: Prisma.BookingWhereUniqueInput | Prisma.BookingWhereUniqueInput[]
+}
+
+export type BookingUncheckedCreateNestedManyWithoutCourtSlotInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutCourtSlotInput, Prisma.BookingUncheckedCreateWithoutCourtSlotInput> | Prisma.BookingCreateWithoutCourtSlotInput[] | Prisma.BookingUncheckedCreateWithoutCourtSlotInput[]
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutCourtSlotInput | Prisma.BookingCreateOrConnectWithoutCourtSlotInput[]
+  createMany?: Prisma.BookingCreateManyCourtSlotInputEnvelope
+  connect?: Prisma.BookingWhereUniqueInput | Prisma.BookingWhereUniqueInput[]
+}
+
+export type BookingUpdateManyWithoutCourtSlotNestedInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutCourtSlotInput, Prisma.BookingUncheckedCreateWithoutCourtSlotInput> | Prisma.BookingCreateWithoutCourtSlotInput[] | Prisma.BookingUncheckedCreateWithoutCourtSlotInput[]
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutCourtSlotInput | Prisma.BookingCreateOrConnectWithoutCourtSlotInput[]
+  upsert?: Prisma.BookingUpsertWithWhereUniqueWithoutCourtSlotInput | Prisma.BookingUpsertWithWhereUniqueWithoutCourtSlotInput[]
+  createMany?: Prisma.BookingCreateManyCourtSlotInputEnvelope
+  set?: Prisma.BookingWhereUniqueInput | Prisma.BookingWhereUniqueInput[]
+  disconnect?: Prisma.BookingWhereUniqueInput | Prisma.BookingWhereUniqueInput[]
+  delete?: Prisma.BookingWhereUniqueInput | Prisma.BookingWhereUniqueInput[]
+  connect?: Prisma.BookingWhereUniqueInput | Prisma.BookingWhereUniqueInput[]
+  update?: Prisma.BookingUpdateWithWhereUniqueWithoutCourtSlotInput | Prisma.BookingUpdateWithWhereUniqueWithoutCourtSlotInput[]
+  updateMany?: Prisma.BookingUpdateManyWithWhereWithoutCourtSlotInput | Prisma.BookingUpdateManyWithWhereWithoutCourtSlotInput[]
+  deleteMany?: Prisma.BookingScalarWhereInput | Prisma.BookingScalarWhereInput[]
+}
+
+export type BookingUncheckedUpdateManyWithoutCourtSlotNestedInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutCourtSlotInput, Prisma.BookingUncheckedCreateWithoutCourtSlotInput> | Prisma.BookingCreateWithoutCourtSlotInput[] | Prisma.BookingUncheckedCreateWithoutCourtSlotInput[]
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutCourtSlotInput | Prisma.BookingCreateOrConnectWithoutCourtSlotInput[]
+  upsert?: Prisma.BookingUpsertWithWhereUniqueWithoutCourtSlotInput | Prisma.BookingUpsertWithWhereUniqueWithoutCourtSlotInput[]
+  createMany?: Prisma.BookingCreateManyCourtSlotInputEnvelope
+  set?: Prisma.BookingWhereUniqueInput | Prisma.BookingWhereUniqueInput[]
+  disconnect?: Prisma.BookingWhereUniqueInput | Prisma.BookingWhereUniqueInput[]
+  delete?: Prisma.BookingWhereUniqueInput | Prisma.BookingWhereUniqueInput[]
+  connect?: Prisma.BookingWhereUniqueInput | Prisma.BookingWhereUniqueInput[]
+  update?: Prisma.BookingUpdateWithWhereUniqueWithoutCourtSlotInput | Prisma.BookingUpdateWithWhereUniqueWithoutCourtSlotInput[]
+  updateMany?: Prisma.BookingUpdateManyWithWhereWithoutCourtSlotInput | Prisma.BookingUpdateManyWithWhereWithoutCourtSlotInput[]
+  deleteMany?: Prisma.BookingScalarWhereInput | Prisma.BookingScalarWhereInput[]
+}
+
 export type BookingCreateWithoutSlotInput = {
   id?: string
   idempotencyKey: string
@@ -513,12 +583,14 @@ export type BookingCreateWithoutSlotInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutBookingsInput
+  courtSlot?: Prisma.CourtSlotCreateNestedOneWithoutBookingsInput
   payment?: Prisma.PaymentCreateNestedOneWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutSlotInput = {
   id?: string
   userId: string
+  courtSlotId?: string | null
   idempotencyKey: string
   status?: $Enums.BookingStatus
   holdExpiresAt: Date | string
@@ -559,7 +631,8 @@ export type BookingScalarWhereInput = {
   NOT?: Prisma.BookingScalarWhereInput | Prisma.BookingScalarWhereInput[]
   id?: Prisma.StringFilter<"Booking"> | string
   userId?: Prisma.StringFilter<"Booking"> | string
-  slotId?: Prisma.StringFilter<"Booking"> | string
+  slotId?: Prisma.StringNullableFilter<"Booking"> | string | null
+  courtSlotId?: Prisma.StringNullableFilter<"Booking"> | string | null
   idempotencyKey?: Prisma.StringFilter<"Booking"> | string
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
   holdExpiresAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
@@ -575,13 +648,15 @@ export type BookingCreateWithoutPaymentInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutBookingsInput
-  slot: Prisma.SlotCreateNestedOneWithoutBookingsInput
+  slot?: Prisma.SlotCreateNestedOneWithoutBookingsInput
+  courtSlot?: Prisma.CourtSlotCreateNestedOneWithoutBookingsInput
 }
 
 export type BookingUncheckedCreateWithoutPaymentInput = {
   id?: string
   userId: string
-  slotId: string
+  slotId?: string | null
+  courtSlotId?: string | null
   idempotencyKey: string
   status?: $Enums.BookingStatus
   holdExpiresAt: Date | string
@@ -613,13 +688,15 @@ export type BookingUpdateWithoutPaymentInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
-  slot?: Prisma.SlotUpdateOneRequiredWithoutBookingsNestedInput
+  slot?: Prisma.SlotUpdateOneWithoutBookingsNestedInput
+  courtSlot?: Prisma.CourtSlotUpdateOneWithoutBookingsNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutPaymentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  slotId?: Prisma.StringFieldUpdateOperationsInput | string
+  slotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courtSlotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   holdExpiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -634,13 +711,15 @@ export type BookingCreateWithoutUserInput = {
   holdExpiresAt: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
-  slot: Prisma.SlotCreateNestedOneWithoutBookingsInput
+  slot?: Prisma.SlotCreateNestedOneWithoutBookingsInput
+  courtSlot?: Prisma.CourtSlotCreateNestedOneWithoutBookingsInput
   payment?: Prisma.PaymentCreateNestedOneWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutUserInput = {
   id?: string
-  slotId: string
+  slotId?: string | null
+  courtSlotId?: string | null
   idempotencyKey: string
   status?: $Enums.BookingStatus
   holdExpiresAt: Date | string
@@ -675,9 +754,60 @@ export type BookingUpdateManyWithWhereWithoutUserInput = {
   data: Prisma.XOR<Prisma.BookingUpdateManyMutationInput, Prisma.BookingUncheckedUpdateManyWithoutUserInput>
 }
 
+export type BookingCreateWithoutCourtSlotInput = {
+  id?: string
+  idempotencyKey: string
+  status?: $Enums.BookingStatus
+  holdExpiresAt: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutBookingsInput
+  slot?: Prisma.SlotCreateNestedOneWithoutBookingsInput
+  payment?: Prisma.PaymentCreateNestedOneWithoutBookingInput
+}
+
+export type BookingUncheckedCreateWithoutCourtSlotInput = {
+  id?: string
+  userId: string
+  slotId?: string | null
+  idempotencyKey: string
+  status?: $Enums.BookingStatus
+  holdExpiresAt: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  payment?: Prisma.PaymentUncheckedCreateNestedOneWithoutBookingInput
+}
+
+export type BookingCreateOrConnectWithoutCourtSlotInput = {
+  where: Prisma.BookingWhereUniqueInput
+  create: Prisma.XOR<Prisma.BookingCreateWithoutCourtSlotInput, Prisma.BookingUncheckedCreateWithoutCourtSlotInput>
+}
+
+export type BookingCreateManyCourtSlotInputEnvelope = {
+  data: Prisma.BookingCreateManyCourtSlotInput | Prisma.BookingCreateManyCourtSlotInput[]
+  skipDuplicates?: boolean
+}
+
+export type BookingUpsertWithWhereUniqueWithoutCourtSlotInput = {
+  where: Prisma.BookingWhereUniqueInput
+  update: Prisma.XOR<Prisma.BookingUpdateWithoutCourtSlotInput, Prisma.BookingUncheckedUpdateWithoutCourtSlotInput>
+  create: Prisma.XOR<Prisma.BookingCreateWithoutCourtSlotInput, Prisma.BookingUncheckedCreateWithoutCourtSlotInput>
+}
+
+export type BookingUpdateWithWhereUniqueWithoutCourtSlotInput = {
+  where: Prisma.BookingWhereUniqueInput
+  data: Prisma.XOR<Prisma.BookingUpdateWithoutCourtSlotInput, Prisma.BookingUncheckedUpdateWithoutCourtSlotInput>
+}
+
+export type BookingUpdateManyWithWhereWithoutCourtSlotInput = {
+  where: Prisma.BookingScalarWhereInput
+  data: Prisma.XOR<Prisma.BookingUpdateManyMutationInput, Prisma.BookingUncheckedUpdateManyWithoutCourtSlotInput>
+}
+
 export type BookingCreateManySlotInput = {
   id?: string
   userId: string
+  courtSlotId?: string | null
   idempotencyKey: string
   status?: $Enums.BookingStatus
   holdExpiresAt: Date | string
@@ -693,12 +823,14 @@ export type BookingUpdateWithoutSlotInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
+  courtSlot?: Prisma.CourtSlotUpdateOneWithoutBookingsNestedInput
   payment?: Prisma.PaymentUpdateOneWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutSlotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  courtSlotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   holdExpiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -710,6 +842,7 @@ export type BookingUncheckedUpdateWithoutSlotInput = {
 export type BookingUncheckedUpdateManyWithoutSlotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  courtSlotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   holdExpiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -719,7 +852,8 @@ export type BookingUncheckedUpdateManyWithoutSlotInput = {
 
 export type BookingCreateManyUserInput = {
   id?: string
-  slotId: string
+  slotId?: string | null
+  courtSlotId?: string | null
   idempotencyKey: string
   status?: $Enums.BookingStatus
   holdExpiresAt: Date | string
@@ -734,13 +868,15 @@ export type BookingUpdateWithoutUserInput = {
   holdExpiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  slot?: Prisma.SlotUpdateOneRequiredWithoutBookingsNestedInput
+  slot?: Prisma.SlotUpdateOneWithoutBookingsNestedInput
+  courtSlot?: Prisma.CourtSlotUpdateOneWithoutBookingsNestedInput
   payment?: Prisma.PaymentUpdateOneWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  slotId?: Prisma.StringFieldUpdateOperationsInput | string
+  slotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courtSlotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   holdExpiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -751,7 +887,54 @@ export type BookingUncheckedUpdateWithoutUserInput = {
 
 export type BookingUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  slotId?: Prisma.StringFieldUpdateOperationsInput | string
+  slotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courtSlotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  holdExpiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type BookingCreateManyCourtSlotInput = {
+  id?: string
+  userId: string
+  slotId?: string | null
+  idempotencyKey: string
+  status?: $Enums.BookingStatus
+  holdExpiresAt: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type BookingUpdateWithoutCourtSlotInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  holdExpiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutBookingsNestedInput
+  slot?: Prisma.SlotUpdateOneWithoutBookingsNestedInput
+  payment?: Prisma.PaymentUpdateOneWithoutBookingNestedInput
+}
+
+export type BookingUncheckedUpdateWithoutCourtSlotInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  slotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  holdExpiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  payment?: Prisma.PaymentUncheckedUpdateOneWithoutBookingNestedInput
+}
+
+export type BookingUncheckedUpdateManyWithoutCourtSlotInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  slotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   idempotencyKey?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   holdExpiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -765,13 +948,15 @@ export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   id?: boolean
   userId?: boolean
   slotId?: boolean
+  courtSlotId?: boolean
   idempotencyKey?: boolean
   status?: boolean
   holdExpiresAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  slot?: boolean | Prisma.SlotDefaultArgs<ExtArgs>
+  slot?: boolean | Prisma.Booking$slotArgs<ExtArgs>
+  courtSlot?: boolean | Prisma.Booking$courtSlotArgs<ExtArgs>
   payment?: boolean | Prisma.Booking$paymentArgs<ExtArgs>
 }, ExtArgs["result"]["booking"]>
 
@@ -779,32 +964,37 @@ export type BookingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   userId?: boolean
   slotId?: boolean
+  courtSlotId?: boolean
   idempotencyKey?: boolean
   status?: boolean
   holdExpiresAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  slot?: boolean | Prisma.SlotDefaultArgs<ExtArgs>
+  slot?: boolean | Prisma.Booking$slotArgs<ExtArgs>
+  courtSlot?: boolean | Prisma.Booking$courtSlotArgs<ExtArgs>
 }, ExtArgs["result"]["booking"]>
 
 export type BookingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
   slotId?: boolean
+  courtSlotId?: boolean
   idempotencyKey?: boolean
   status?: boolean
   holdExpiresAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  slot?: boolean | Prisma.SlotDefaultArgs<ExtArgs>
+  slot?: boolean | Prisma.Booking$slotArgs<ExtArgs>
+  courtSlot?: boolean | Prisma.Booking$courtSlotArgs<ExtArgs>
 }, ExtArgs["result"]["booking"]>
 
 export type BookingSelectScalar = {
   id?: boolean
   userId?: boolean
   slotId?: boolean
+  courtSlotId?: boolean
   idempotencyKey?: boolean
   status?: boolean
   holdExpiresAt?: boolean
@@ -812,32 +1002,37 @@ export type BookingSelectScalar = {
   updatedAt?: boolean
 }
 
-export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "slotId" | "idempotencyKey" | "status" | "holdExpiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
+export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "slotId" | "courtSlotId" | "idempotencyKey" | "status" | "holdExpiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
 export type BookingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  slot?: boolean | Prisma.SlotDefaultArgs<ExtArgs>
+  slot?: boolean | Prisma.Booking$slotArgs<ExtArgs>
+  courtSlot?: boolean | Prisma.Booking$courtSlotArgs<ExtArgs>
   payment?: boolean | Prisma.Booking$paymentArgs<ExtArgs>
 }
 export type BookingIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  slot?: boolean | Prisma.SlotDefaultArgs<ExtArgs>
+  slot?: boolean | Prisma.Booking$slotArgs<ExtArgs>
+  courtSlot?: boolean | Prisma.Booking$courtSlotArgs<ExtArgs>
 }
 export type BookingIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  slot?: boolean | Prisma.SlotDefaultArgs<ExtArgs>
+  slot?: boolean | Prisma.Booking$slotArgs<ExtArgs>
+  courtSlot?: boolean | Prisma.Booking$courtSlotArgs<ExtArgs>
 }
 
 export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Booking"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
-    slot: Prisma.$SlotPayload<ExtArgs>
+    slot: Prisma.$SlotPayload<ExtArgs> | null
+    courtSlot: Prisma.$CourtSlotPayload<ExtArgs> | null
     payment: Prisma.$PaymentPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
-    slotId: string
+    slotId: string | null
+    courtSlotId: string | null
     idempotencyKey: string
     status: $Enums.BookingStatus
     holdExpiresAt: Date
@@ -1238,7 +1433,8 @@ readonly fields: BookingFieldRefs;
 export interface Prisma__BookingClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  slot<T extends Prisma.SlotDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SlotDefaultArgs<ExtArgs>>): Prisma.Prisma__SlotClient<runtime.Types.Result.GetResult<Prisma.$SlotPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  slot<T extends Prisma.Booking$slotArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$slotArgs<ExtArgs>>): Prisma.Prisma__SlotClient<runtime.Types.Result.GetResult<Prisma.$SlotPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  courtSlot<T extends Prisma.Booking$courtSlotArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$courtSlotArgs<ExtArgs>>): Prisma.Prisma__CourtSlotClient<runtime.Types.Result.GetResult<Prisma.$CourtSlotPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   payment<T extends Prisma.Booking$paymentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$paymentArgs<ExtArgs>>): Prisma.Prisma__PaymentClient<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1272,6 +1468,7 @@ export interface BookingFieldRefs {
   readonly id: Prisma.FieldRef<"Booking", 'String'>
   readonly userId: Prisma.FieldRef<"Booking", 'String'>
   readonly slotId: Prisma.FieldRef<"Booking", 'String'>
+  readonly courtSlotId: Prisma.FieldRef<"Booking", 'String'>
   readonly idempotencyKey: Prisma.FieldRef<"Booking", 'String'>
   readonly status: Prisma.FieldRef<"Booking", 'BookingStatus'>
   readonly holdExpiresAt: Prisma.FieldRef<"Booking", 'DateTime'>
@@ -1675,6 +1872,44 @@ export type BookingDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Bookings to delete.
    */
   limit?: number
+}
+
+/**
+ * Booking.slot
+ */
+export type Booking$slotArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Slot
+   */
+  select?: Prisma.SlotSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Slot
+   */
+  omit?: Prisma.SlotOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SlotInclude<ExtArgs> | null
+  where?: Prisma.SlotWhereInput
+}
+
+/**
+ * Booking.courtSlot
+ */
+export type Booking$courtSlotArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CourtSlot
+   */
+  select?: Prisma.CourtSlotSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CourtSlot
+   */
+  omit?: Prisma.CourtSlotOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CourtSlotInclude<ExtArgs> | null
+  where?: Prisma.CourtSlotWhereInput
 }
 
 /**

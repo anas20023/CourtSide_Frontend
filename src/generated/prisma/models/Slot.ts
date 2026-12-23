@@ -305,9 +305,9 @@ export type SlotMinOrderByAggregateInput = {
   startsAt?: Prisma.SortOrder
 }
 
-export type SlotScalarRelationFilter = {
-  is?: Prisma.SlotWhereInput
-  isNot?: Prisma.SlotWhereInput
+export type SlotNullableScalarRelationFilter = {
+  is?: Prisma.SlotWhereInput | null
+  isNot?: Prisma.SlotWhereInput | null
 }
 
 export type SlotCreateNestedManyWithoutServiceInput = {
@@ -358,10 +358,12 @@ export type SlotCreateNestedOneWithoutBookingsInput = {
   connect?: Prisma.SlotWhereUniqueInput
 }
 
-export type SlotUpdateOneRequiredWithoutBookingsNestedInput = {
+export type SlotUpdateOneWithoutBookingsNestedInput = {
   create?: Prisma.XOR<Prisma.SlotCreateWithoutBookingsInput, Prisma.SlotUncheckedCreateWithoutBookingsInput>
   connectOrCreate?: Prisma.SlotCreateOrConnectWithoutBookingsInput
   upsert?: Prisma.SlotUpsertWithoutBookingsInput
+  disconnect?: Prisma.SlotWhereInput | boolean
+  delete?: Prisma.SlotWhereInput | boolean
   connect?: Prisma.SlotWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.SlotUpdateToOneWithWhereWithoutBookingsInput, Prisma.SlotUpdateWithoutBookingsInput>, Prisma.SlotUncheckedUpdateWithoutBookingsInput>
 }

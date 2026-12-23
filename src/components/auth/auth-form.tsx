@@ -63,7 +63,10 @@ export function LoginForm() {
     }
     toast.success('Welcome back.');
     const role = (data?.user as { role?: unknown } | undefined)?.role;
-    router.replace(`/dashboard/${dashboardForRole(role)}`);
+    const court = new URLSearchParams(window.location.search).get('court');
+    router.replace(
+      court && /^[\w-]+$/.test(court) ? '/courts/' + court : `/dashboard/${dashboardForRole(role)}`,
+    );
     router.refresh();
   }
 

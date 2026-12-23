@@ -57,6 +57,9 @@ export const ModelName = {
   Payment: 'Payment',
   User: 'User',
   ProviderInterest: 'ProviderInterest',
+  Court: 'Court',
+  CourtImage: 'CourtImage',
+  CourtSlot: 'CourtSlot',
   Session: 'Session',
   Account: 'Account',
   Verification: 'Verification',
@@ -109,6 +112,7 @@ export const BookingScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   slotId: 'slotId',
+  courtSlotId: 'courtSlotId',
   idempotencyKey: 'idempotencyKey',
   status: 'status',
   holdExpiresAt: 'holdExpiresAt',
@@ -158,11 +162,59 @@ export const ProviderInterestScalarFieldEnum = {
   phoneNumber: 'phoneNumber',
   email: 'email',
   descriptionMarkdown: 'descriptionMarkdown',
+  status: 'status',
+  reviewedAt: 'reviewedAt',
+  rejectionReason: 'rejectionReason',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type ProviderInterestScalarFieldEnum = (typeof ProviderInterestScalarFieldEnum)[keyof typeof ProviderInterestScalarFieldEnum]
+
+
+export const CourtScalarFieldEnum = {
+  id: 'id',
+  providerId: 'providerId',
+  name: 'name',
+  area: 'area',
+  address: 'address',
+  description: 'description',
+  surface: 'surface',
+  priceMinor: 'priceMinor',
+  currency: 'currency',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CourtScalarFieldEnum = (typeof CourtScalarFieldEnum)[keyof typeof CourtScalarFieldEnum]
+
+
+export const CourtImageScalarFieldEnum = {
+  id: 'id',
+  courtId: 'courtId',
+  url: 'url',
+  fileId: 'fileId',
+  alt: 'alt',
+  position: 'position',
+  createdAt: 'createdAt'
+} as const
+
+export type CourtImageScalarFieldEnum = (typeof CourtImageScalarFieldEnum)[keyof typeof CourtImageScalarFieldEnum]
+
+
+export const CourtSlotScalarFieldEnum = {
+  id: 'id',
+  courtId: 'courtId',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  priceMinor: 'priceMinor',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CourtSlotScalarFieldEnum = (typeof CourtSlotScalarFieldEnum)[keyof typeof CourtSlotScalarFieldEnum]
 
 
 export const SessionScalarFieldEnum = {

@@ -1,0 +1,193 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { authClient } from '@/lib/auth-client';
+import { apiFetch, ApiError } from '@/lib/api';
+import type { PublicCourt, PublicSlot } from '@/lib/public-courts';
+import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const zone = 'Asia/Dhaka';
+const date = new Intl.DateTimeFormat('en-GB', {
+  timeZone: zone,
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+const time = new Intl.DateTimeFormat('en-GB', {
+  timeZone: zone,
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+function schedule(slot: PublicSlot) {
+  const start = new Date(slot.startsAt),
+    end = new Date(slot.endsAt);
+  return {
+    day: date.format(start),
+    hours:
+      time.format(start) +
+      ' – ' +
+      (date.format(start) === date.format(end) ? '' : date.format(end) + ' ') +
+      time.format(end),
+  };
+}
+
+export function CourtSlots({ court }: { court: PublicCourt }) {
+  const { data: session, isPending } = authClient.useSession();
+  const role = session?.user.role;
+  const player = role === 'player' || role === 'user';
+  const router = useRouter();
+  const [selection, select] = useState<{ slot: PublicSlot; key: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [booked, setBooked] = useState<string[]>([]);
+  const [error, setError] = useState('');
+  const [expanded, setExpanded] = useState(false);
+  const slots = court.slots.filter((slot) => !booked.includes(slot.id));
+  const amount = (slot: PublicSlot) =>
+    new Intl.NumberFormat('en-GB', {
+      style: 'currency',
+      currency: court.currency,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }).format(slot.priceMinor / 100);
+  async function book() {
+    if (!selection || busy) return;
+    const { slot, key } = selection;
+    setBusy(true);
+    setError('');
+    try {
+      await apiFetch('/bookings', {
+        method: 'POST',
+        body: JSON.stringify({
+          courtSlotId: slot.id,
+          idempotencyKey: key,
+          expected: {
+            priceMinor: slot.priceMinor,
+            startsAt: slot.startsAt,
+            endsAt: slot.endsAt,
+            currency: court.currency,
+          },
+        }),
+      });
+      setBooked((ids) => [...ids, slot.id]);
+      select(null);
+      router.refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Booking failed. Please try again.');
+      if (e instanceof ApiError && [404, 409, 422].includes(e.status)) {
+        select(null);
+        router.refresh();
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section aria-label={'Available slots for ' + court.name} className="mt-4 border-t pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-1 text-sm">
+        <strong>Available slots ({slots.length})</strong>
+        <span className="text-xs text-muted-foreground">Dhaka time</span>
+      </div>
+      {slots.length === 0 ? (
+        <p className="mt-3 text-sm text-muted-foreground">No upcoming slots available.</p>
+      ) : (
+        <>
+          <ul className="mt-1 divide-y">
+            {(expanded ? slots : slots.slice(0, 3)).map((slot) => {
+              const { day, hours } = schedule(slot);
+              return (
+                <li
+                  key={slot.id}
+                  className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 text-sm tabular-nums"
+                >
+                  <div className="mr-auto">
+                    <p className="text-xs text-muted-foreground">{day}</p>
+                    <strong>{hours}</strong>
+                  </div>
+                  <span className="font-semibold">{amount(slot)}</span>
+                  {isPending ? (
+                    <Skeleton className="h-9 w-16" />
+                  ) : !session ? (
+                    <Link
+                      className="rounded-full bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground"
+                      href={'/login?court=' + encodeURIComponent(court.id)}
+                    >
+                      Sign in to book
+                    </Link>
+                  ) : player ? (
+                    <Button
+                      size="sm"
+                      aria-label={`Book ${court.name} on ${day} at ${hours} for ${amount(slot)}`}
+                      onClick={() => {
+                        setError('');
+                        select({ slot, key: crypto.randomUUID() });
+                      }}
+                    >
+                      Book
+                    </Button>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+          {slots.length > 3 && (
+            <Button
+              size="sm"
+              variant="secondary"
+              className="w-full"
+              aria-expanded={expanded}
+              onClick={() => setExpanded(!expanded)}
+            >
+              {expanded ? 'Show fewer slots' : `Show all ${slots.length} slots`}
+            </Button>
+          )}
+          {session && !player && (
+            <p className="text-xs text-muted-foreground">Bookings require a player account.</p>
+          )}
+        </>
+      )}
+      {booked.length > 0 && (
+        <p role="status" className="mt-2 text-sm text-brand">
+          Booking submitted for approval.{' '}
+          <Link className="font-semibold underline" href="/dashboard/player?view=bookings">
+            My bookings
+          </Link>
+        </p>
+      )}
+      {error && !selection && (
+        <p role="alert" className="mt-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      {selection && (
+        <ConfirmDialog
+          open
+          title={'Book ' + court.name + '?'}
+          description={`${schedule(selection.slot).day}, ${schedule(selection.slot).hours} (Dhaka time) · ${amount(selection.slot)}`}
+          confirmLabel="Confirm booking"
+          variant="default"
+          pending={busy}
+          onClose={() => {
+            setError('');
+            select(null);
+          }}
+          onConfirm={book}
+        >
+          <p className="text-sm">
+            {court.address} · {court.area}
+          </p>
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+        </ConfirmDialog>
+      )}
+    </section>
+  );
+}

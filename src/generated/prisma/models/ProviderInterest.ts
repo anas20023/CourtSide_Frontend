@@ -31,6 +31,9 @@ export type ProviderInterestMinAggregateOutputType = {
   phoneNumber: string | null
   email: string | null
   descriptionMarkdown: string | null
+  status: $Enums.ProviderApplicationStatus | null
+  reviewedAt: Date | null
+  rejectionReason: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -42,6 +45,9 @@ export type ProviderInterestMaxAggregateOutputType = {
   phoneNumber: string | null
   email: string | null
   descriptionMarkdown: string | null
+  status: $Enums.ProviderApplicationStatus | null
+  reviewedAt: Date | null
+  rejectionReason: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -53,6 +59,9 @@ export type ProviderInterestCountAggregateOutputType = {
   phoneNumber: number
   email: number
   descriptionMarkdown: number
+  status: number
+  reviewedAt: number
+  rejectionReason: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -66,6 +75,9 @@ export type ProviderInterestMinAggregateInputType = {
   phoneNumber?: true
   email?: true
   descriptionMarkdown?: true
+  status?: true
+  reviewedAt?: true
+  rejectionReason?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -77,6 +89,9 @@ export type ProviderInterestMaxAggregateInputType = {
   phoneNumber?: true
   email?: true
   descriptionMarkdown?: true
+  status?: true
+  reviewedAt?: true
+  rejectionReason?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -88,6 +103,9 @@ export type ProviderInterestCountAggregateInputType = {
   phoneNumber?: true
   email?: true
   descriptionMarkdown?: true
+  status?: true
+  reviewedAt?: true
+  rejectionReason?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -172,6 +190,9 @@ export type ProviderInterestGroupByOutputType = {
   phoneNumber: string
   email: string
   descriptionMarkdown: string
+  status: $Enums.ProviderApplicationStatus
+  reviewedAt: Date | null
+  rejectionReason: string | null
   createdAt: Date
   updatedAt: Date
   _count: ProviderInterestCountAggregateOutputType | null
@@ -204,6 +225,9 @@ export type ProviderInterestWhereInput = {
   phoneNumber?: Prisma.StringFilter<"ProviderInterest"> | string
   email?: Prisma.StringFilter<"ProviderInterest"> | string
   descriptionMarkdown?: Prisma.StringFilter<"ProviderInterest"> | string
+  status?: Prisma.EnumProviderApplicationStatusFilter<"ProviderInterest"> | $Enums.ProviderApplicationStatus
+  reviewedAt?: Prisma.DateTimeNullableFilter<"ProviderInterest"> | Date | string | null
+  rejectionReason?: Prisma.StringNullableFilter<"ProviderInterest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ProviderInterest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProviderInterest"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -216,6 +240,9 @@ export type ProviderInterestOrderByWithRelationInput = {
   phoneNumber?: Prisma.SortOrder
   email?: Prisma.SortOrder
   descriptionMarkdown?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -231,6 +258,9 @@ export type ProviderInterestWhereUniqueInput = Prisma.AtLeast<{
   phoneNumber?: Prisma.StringFilter<"ProviderInterest"> | string
   email?: Prisma.StringFilter<"ProviderInterest"> | string
   descriptionMarkdown?: Prisma.StringFilter<"ProviderInterest"> | string
+  status?: Prisma.EnumProviderApplicationStatusFilter<"ProviderInterest"> | $Enums.ProviderApplicationStatus
+  reviewedAt?: Prisma.DateTimeNullableFilter<"ProviderInterest"> | Date | string | null
+  rejectionReason?: Prisma.StringNullableFilter<"ProviderInterest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ProviderInterest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProviderInterest"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -243,6 +273,9 @@ export type ProviderInterestOrderByWithAggregationInput = {
   phoneNumber?: Prisma.SortOrder
   email?: Prisma.SortOrder
   descriptionMarkdown?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ProviderInterestCountOrderByAggregateInput
@@ -260,6 +293,9 @@ export type ProviderInterestScalarWhereWithAggregatesInput = {
   phoneNumber?: Prisma.StringWithAggregatesFilter<"ProviderInterest"> | string
   email?: Prisma.StringWithAggregatesFilter<"ProviderInterest"> | string
   descriptionMarkdown?: Prisma.StringWithAggregatesFilter<"ProviderInterest"> | string
+  status?: Prisma.EnumProviderApplicationStatusWithAggregatesFilter<"ProviderInterest"> | $Enums.ProviderApplicationStatus
+  reviewedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ProviderInterest"> | Date | string | null
+  rejectionReason?: Prisma.StringNullableWithAggregatesFilter<"ProviderInterest"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ProviderInterest"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ProviderInterest"> | Date | string
 }
@@ -270,6 +306,9 @@ export type ProviderInterestCreateInput = {
   phoneNumber: string
   email: string
   descriptionMarkdown: string
+  status?: $Enums.ProviderApplicationStatus
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutProviderInterestInput
@@ -282,6 +321,9 @@ export type ProviderInterestUncheckedCreateInput = {
   phoneNumber: string
   email: string
   descriptionMarkdown: string
+  status?: $Enums.ProviderApplicationStatus
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -292,6 +334,9 @@ export type ProviderInterestUpdateInput = {
   phoneNumber?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionMarkdown?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumProviderApplicationStatusFieldUpdateOperationsInput | $Enums.ProviderApplicationStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutProviderInterestNestedInput
@@ -304,6 +349,9 @@ export type ProviderInterestUncheckedUpdateInput = {
   phoneNumber?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionMarkdown?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumProviderApplicationStatusFieldUpdateOperationsInput | $Enums.ProviderApplicationStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -315,6 +363,9 @@ export type ProviderInterestCreateManyInput = {
   phoneNumber: string
   email: string
   descriptionMarkdown: string
+  status?: $Enums.ProviderApplicationStatus
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -325,6 +376,9 @@ export type ProviderInterestUpdateManyMutationInput = {
   phoneNumber?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionMarkdown?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumProviderApplicationStatusFieldUpdateOperationsInput | $Enums.ProviderApplicationStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -336,6 +390,9 @@ export type ProviderInterestUncheckedUpdateManyInput = {
   phoneNumber?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionMarkdown?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumProviderApplicationStatusFieldUpdateOperationsInput | $Enums.ProviderApplicationStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -352,6 +409,9 @@ export type ProviderInterestCountOrderByAggregateInput = {
   phoneNumber?: Prisma.SortOrder
   email?: Prisma.SortOrder
   descriptionMarkdown?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -363,6 +423,9 @@ export type ProviderInterestMaxOrderByAggregateInput = {
   phoneNumber?: Prisma.SortOrder
   email?: Prisma.SortOrder
   descriptionMarkdown?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -374,6 +437,9 @@ export type ProviderInterestMinOrderByAggregateInput = {
   phoneNumber?: Prisma.SortOrder
   email?: Prisma.SortOrder
   descriptionMarkdown?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrder
+  rejectionReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -410,12 +476,19 @@ export type ProviderInterestUncheckedUpdateOneWithoutUserNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProviderInterestUpdateToOneWithWhereWithoutUserInput, Prisma.ProviderInterestUpdateWithoutUserInput>, Prisma.ProviderInterestUncheckedUpdateWithoutUserInput>
 }
 
+export type EnumProviderApplicationStatusFieldUpdateOperationsInput = {
+  set?: $Enums.ProviderApplicationStatus
+}
+
 export type ProviderInterestCreateWithoutUserInput = {
   id?: string
   location: string
   phoneNumber: string
   email: string
   descriptionMarkdown: string
+  status?: $Enums.ProviderApplicationStatus
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -426,6 +499,9 @@ export type ProviderInterestUncheckedCreateWithoutUserInput = {
   phoneNumber: string
   email: string
   descriptionMarkdown: string
+  status?: $Enums.ProviderApplicationStatus
+  reviewedAt?: Date | string | null
+  rejectionReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -452,6 +528,9 @@ export type ProviderInterestUpdateWithoutUserInput = {
   phoneNumber?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionMarkdown?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumProviderApplicationStatusFieldUpdateOperationsInput | $Enums.ProviderApplicationStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -462,6 +541,9 @@ export type ProviderInterestUncheckedUpdateWithoutUserInput = {
   phoneNumber?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   descriptionMarkdown?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumProviderApplicationStatusFieldUpdateOperationsInput | $Enums.ProviderApplicationStatus
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -475,6 +557,9 @@ export type ProviderInterestSelect<ExtArgs extends runtime.Types.Extensions.Inte
   phoneNumber?: boolean
   email?: boolean
   descriptionMarkdown?: boolean
+  status?: boolean
+  reviewedAt?: boolean
+  rejectionReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -487,6 +572,9 @@ export type ProviderInterestSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   phoneNumber?: boolean
   email?: boolean
   descriptionMarkdown?: boolean
+  status?: boolean
+  reviewedAt?: boolean
+  rejectionReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -499,6 +587,9 @@ export type ProviderInterestSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   phoneNumber?: boolean
   email?: boolean
   descriptionMarkdown?: boolean
+  status?: boolean
+  reviewedAt?: boolean
+  rejectionReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -511,11 +602,14 @@ export type ProviderInterestSelectScalar = {
   phoneNumber?: boolean
   email?: boolean
   descriptionMarkdown?: boolean
+  status?: boolean
+  reviewedAt?: boolean
+  rejectionReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProviderInterestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "location" | "phoneNumber" | "email" | "descriptionMarkdown" | "createdAt" | "updatedAt", ExtArgs["result"]["providerInterest"]>
+export type ProviderInterestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "location" | "phoneNumber" | "email" | "descriptionMarkdown" | "status" | "reviewedAt" | "rejectionReason" | "createdAt" | "updatedAt", ExtArgs["result"]["providerInterest"]>
 export type ProviderInterestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -538,6 +632,9 @@ export type $ProviderInterestPayload<ExtArgs extends runtime.Types.Extensions.In
     phoneNumber: string
     email: string
     descriptionMarkdown: string
+    status: $Enums.ProviderApplicationStatus
+    reviewedAt: Date | null
+    rejectionReason: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["providerInterest"]>
@@ -970,6 +1067,9 @@ export interface ProviderInterestFieldRefs {
   readonly phoneNumber: Prisma.FieldRef<"ProviderInterest", 'String'>
   readonly email: Prisma.FieldRef<"ProviderInterest", 'String'>
   readonly descriptionMarkdown: Prisma.FieldRef<"ProviderInterest", 'String'>
+  readonly status: Prisma.FieldRef<"ProviderInterest", 'ProviderApplicationStatus'>
+  readonly reviewedAt: Prisma.FieldRef<"ProviderInterest", 'DateTime'>
+  readonly rejectionReason: Prisma.FieldRef<"ProviderInterest", 'String'>
   readonly createdAt: Prisma.FieldRef<"ProviderInterest", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ProviderInterest", 'DateTime'>
 }

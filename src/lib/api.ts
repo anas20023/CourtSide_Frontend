@@ -1,5 +1,13 @@
 import { authClient } from './auth-client';
 const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const tokenResult = await authClient.$fetch('/token');
   const token = (tokenResult.data as { token?: string } | null)?.token;
@@ -21,7 +29,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
           )
           .join(', ')
       : '';
-    throw new Error(body?.error || details || 'Request failed');
+    throw new ApiError(response.status, body?.error || details || 'Request failed');
   }
   return body as T;
 }

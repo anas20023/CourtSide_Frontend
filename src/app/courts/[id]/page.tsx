@@ -2,20 +2,17 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Clock3, MapPin } from 'lucide-react';
+import { ArrowLeft, MapPin } from 'lucide-react';
 import { Footer } from '@/components/landing/footer';
 import { Navbar } from '@/components/landing/navbar';
-import { getCourts, getSlots } from '@/lib/data';
+import { getPublicCourt } from '@/lib/public-courts';
+import { CourtSlots } from '@/components/landing/court-slots';
+import { Skeleton } from '@/components/ui/skeleton';
 
 async function CourtDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [courts, slots] = await Promise.all([getCourts(), getSlots()]);
-  const court = courts.find((item) => item.id === id);
-
+  const court = await getPublicCourt(id);
   if (!court) notFound();
-
-  const courtSlots = slots.filter((slot) => slot.courtId === court.id);
-
   return (
     <>
       <Navbar />
@@ -26,43 +23,44 @@ async function CourtDetailContent({ params }: { params: Promise<{ id: string }> 
         >
           <ArrowLeft size={15} /> Back to courts
         </Link>
-        <section className="mt-8 grid gap-10 lg:grid-cols-2 lg:items-center">
-          <Image
-            className="h-auto w-full rounded-2xl object-cover"
-            src={court.image}
-            alt={`${court.name} court`}
-            width={900}
-            height={560}
-            priority
-          />
+        <section className="mt-8 grid gap-10 lg:grid-cols-2 items-start [overflow-wrap:anywhere]">
+          <div>
+            <Image
+              className="h-auto w-full rounded-2xl object-cover"
+              src={court.images[0]?.url ?? '/court-hero.png'}
+              alt={`${court.name} court`}
+              width={900}
+              height={560}
+              priority
+            />
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              {court.images.slice(1).map((image) => (
+                <Image
+                  key={image.url}
+                  src={image.url}
+                  width={440}
+                  height={300}
+                  alt={court.name}
+                  className="aspect-video w-full rounded-xl object-cover"
+                />
+              ))}
+            </div>
+          </div>
           <div>
             <p className="text-[11px] font-extrabold uppercase tracking-[.13em] text-brand">
-              Court details
+              {court.provider.name}
             </p>
             <h1 className="mt-3 text-[clamp(2.8rem,6vw,5rem)] font-bold leading-[.94] tracking-[-.08em]">
               {court.name}
             </h1>
             <p className="mt-5 flex items-center gap-2 text-muted-foreground">
-              <MapPin size={17} /> {court.address}
+              <MapPin size={17} /> {court.address}, {court.area}
             </p>
-            <p className="mt-2 text-muted-foreground">
-              {court.surface} · ৳{court.price} per session
+            <p className="mt-2 text-sm font-semibold">{court.surface}</p>
+            <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+              {court.description}
             </p>
-            <div className="mt-8 rounded-2xl bg-accent p-5">
-              <h2 className="flex items-center gap-2 text-lg font-bold">
-                <Clock3 size={18} /> Available times
-              </h2>
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {courtSlots.map((slot) => (
-                  <span
-                    className={`rounded-lg px-3 py-3 text-center text-sm font-bold ${slot.status === 'available' ? 'bg-white text-brand' : 'bg-foreground/10 text-muted-foreground line-through'}`}
-                    key={slot.id}
-                  >
-                    {slot.time}
-                  </span>
-                ))}
-              </div>
-            </div>
+            <CourtSlots court={court} />
           </div>
         </section>
       </main>
@@ -73,11 +71,7 @@ async function CourtDetailContent({ params }: { params: Promise<{ id: string }> 
 
 export default function CourtDetailPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense
-      fallback={
-        <p className="mx-auto max-w-290 px-4 py-24 text-sm text-muted-foreground">Loading court…</p>
-      }
-    >
+    <Suspense fallback={<Skeleton className="mx-auto my-16 h-96 w-11/12" />}>
       <CourtDetailContent params={params} />
     </Suspense>
   );

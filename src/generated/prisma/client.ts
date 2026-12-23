@@ -72,6 +72,21 @@ export type User = Prisma.UserModel
  */
 export type ProviderInterest = Prisma.ProviderInterestModel
 /**
+ * Model Court
+ * 
+ */
+export type Court = Prisma.CourtModel
+/**
+ * Model CourtImage
+ * 
+ */
+export type CourtImage = Prisma.CourtImageModel
+/**
+ * Model CourtSlot
+ * 
+ */
+export type CourtSlot = Prisma.CourtSlotModel
+/**
  * Model Session
  * 
  */

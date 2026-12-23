@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { ArrowRight, MapPin, Sparkles, Users } from 'lucide-react';
 
 const steps = [
@@ -54,13 +55,13 @@ export function HowItWorksSection() {
             <p className="my-2 max-w-62.5 text-[13px] leading-relaxed text-muted-foreground">
               {body}
             </p>
-            <a
-              href="#browse-courts"
+            <Link
+              href="/courts"
               className="group/link inline-flex items-center gap-2 text-xs font-bold text-foreground"
             >
               {index === 0 ? 'Find a court' : index === 1 ? 'Invite players' : 'Play more'}{' '}
               <ArrowRight className="transition group-hover/link:translate-x-1" size={15} />
-            </a>
+            </Link>
           </article>
         ))}
       </div>

@@ -4,9 +4,9 @@ import { Suspense } from 'react';
 import { MapPin, SlidersHorizontal } from 'lucide-react';
 import { Footer } from '@/components/landing/footer';
 import { Navbar } from '@/components/landing/navbar';
-import { getCourts, getSlots } from '@/lib/data';
-
-const pageSize = 6;
+import { browseCourts } from '@/lib/public-courts';
+import { CourtSlots } from '@/components/landing/court-slots';
+import { Skeleton } from '@/components/ui/skeleton';
 type SearchParams = Promise<{
   q?: string;
   area?: string;
@@ -22,43 +22,25 @@ function queryString(values: Record<string, string>) {
 
 async function CourtsResults({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
-  const q = params.q?.trim() ?? '';
+  const q = String(params.q ?? '').trim();
   const area = params.area ?? 'all';
   const max = params.max ?? 'all';
   const sort = params.sort ?? 'recommended';
-  const currentPage = Math.max(1, Number(params.page ?? '1') || 1);
-  const [courts, slots] = await Promise.all([getCourts(), getSlots()]);
-  const areas = [...new Set(courts.map((court) => court.area))];
-  const maxPrice = max === '800' ? 800 : max === '900' ? 900 : max === '1000' ? 1000 : Infinity;
-  const filtered = courts
-    .filter(
-      (court) =>
-        `${court.name} ${court.area} ${court.address}`.toLowerCase().includes(q.toLowerCase()) &&
-        (area === 'all' || court.area === area) &&
-        court.price <= maxPrice,
-    )
-    .sort((a, b) =>
-      sort === 'price-low'
-        ? a.price - b.price
-        : sort === 'price-high'
-          ? b.price - a.price
-          : a.name.localeCompare(b.name),
-    );
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const safePage = Math.min(currentPage, totalPages);
-  const visibleCourts = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
+  const result = await browseCourts({ q, area, max, sort, page: String(params.page ?? 1) });
+  if (!result) throw new Error('Court listings unavailable');
+  const { areas, items: visibleCourts, totalPages, page: safePage, total } = result;
   const buildPageUrl = (page: number) => queryString({ q, area, max, sort, page: String(page) });
   return (
     <>
       <Navbar />
       <main className="mx-auto w-[calc(100%-32px)] max-w-290 sm:w-[calc(100%-48px)]">
-        <section className="py-16 sm:py-24">
+        <section className="py-10 sm:py-14">
           <p className="text-[11px] font-extrabold uppercase tracking-[.13em] text-brand">
-            Browse badminton courts
+            Courts and turfs
           </p>
           <div className="mt-4 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>
-              <h1 className="text-[clamp(3rem,6vw,5.5rem)] font-bold leading-[.94] tracking-[-.08em]">
+              <h1 className="text-[clamp(2.5rem,5vw,4rem)] font-bold leading-[.94] tracking-[-.08em]">
                 Find your next court.
               </h1>
               <p className="mt-5 max-w-120 text-muted-foreground">
@@ -66,11 +48,11 @@ async function CourtsResults({ searchParams }: { searchParams: SearchParams }) {
               </p>
             </div>
             <span className="text-sm font-semibold text-court-muted">
-              {filtered.length} court{filtered.length === 1 ? '' : 's'} found
+              {total} court{total === 1 ? '' : 's'} found
             </span>
           </div>
         </section>
-        <section className="grid gap-8 pb-28 lg:grid-cols-[260px_1fr]">
+        <section className="grid gap-8 pb-28 lg:grid-cols-[250px_minmax(0,1fr)]">
           <form className="h-fit rounded-2xl border border-border p-5" method="get">
             <div className="mb-5 flex items-center gap-2 text-sm font-bold">
               <SlidersHorizontal size={17} /> Filter courts
@@ -136,19 +118,16 @@ async function CourtsResults({ searchParams }: { searchParams: SearchParams }) {
             </button>
           </form>
           <div>
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid items-start gap-5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               {visibleCourts.map((court) => {
-                const available = slots.filter(
-                  (slot) => slot.courtId === court.id && slot.status === 'available',
-                ).length;
                 return (
                   <article
-                    className="overflow-hidden rounded-2xl border border-border bg-white transition hover:-translate-y-1 hover:shadow-lg"
+                    className="overflow-hidden rounded-2xl border border-border bg-white [overflow-wrap:anywhere]"
                     key={court.id}
                   >
                     <Image
                       className="h-48 w-full object-cover"
-                      src={court.image}
+                      src={court.images[0]?.url ?? '/court-hero.png'}
                       alt={`${court.name} court`}
                       width={640}
                       height={360}
@@ -162,22 +141,17 @@ async function CourtsResults({ searchParams }: { searchParams: SearchParams }) {
                             <MapPin size={14} /> {court.area}
                           </p>
                         </div>
-                        <span className="rounded-full bg-accent px-2 py-1 text-xs font-bold text-brand">
-                          ৳{court.price}
-                        </span>
-                      </div>
-                      <p className="mt-4 text-sm text-muted-foreground">{court.surface}</p>
-                      <div className="mt-5 flex items-center justify-between border-t border-border pt-4 text-xs">
-                        <span className="font-semibold text-brand">
-                          {available} available slots
-                        </span>
                         <Link
-                          className="font-bold text-foreground hover:text-brand"
-                          href={`/courts/${court.id}`}
+                          className="shrink-0 text-sm font-semibold text-brand underline underline-offset-4"
+                          href={'/courts/' + court.id}
                         >
-                          View court →
+                          Details
                         </Link>
                       </div>
+                      <p className="mt-2 text-sm text-muted-foreground">
+                        {[court.address, court.surface].filter(Boolean).join(' · ')}
+                      </p>
+                      <CourtSlots court={court} />
                     </div>
                   </article>
                 );
@@ -227,7 +201,7 @@ function CourtsFallback() {
     <>
       <Navbar />
       <main className="mx-auto w-[calc(100%-32px)] max-w-290 py-24 sm:w-[calc(100%-48px)]">
-        <p className="text-sm font-semibold text-muted-foreground">Loading courts…</p>
+        <Skeleton className="h-80 w-full" />
       </main>
       <Footer />
     </>

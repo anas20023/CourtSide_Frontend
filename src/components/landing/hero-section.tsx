@@ -1,7 +1,8 @@
 'use client';
 
 import { ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { buttonVariants } from '@/components/ui/button';
 import { BookingPreview } from './booking-preview';
 
 export function HeroSection() {
@@ -20,14 +21,9 @@ export function HeroSection() {
           to play.
         </p>
         <div className="mt-8 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-6">
-          <Button
-            size="lg"
-            onClick={() =>
-              document.getElementById('browse-courts')?.scrollIntoView({ behavior: 'smooth' })
-            }
-          >
+          <Link href="/courts" className={buttonVariants({ size: 'lg' })}>
             Book now <ArrowRight size={17} />
-          </Button>
+          </Link>
           <a
             className="group inline-flex items-center gap-2 text-sm font-bold text-foreground"
             href="#contact"

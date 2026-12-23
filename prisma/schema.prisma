@@ -76,8 +76,8 @@ model Booking {
   id             String        @id @default(cuid())
   userId         String
   user           User          @relation(fields: [userId], references: [id], onDelete: Restrict)
-  slotId         String
-  slot           Slot          @relation(fields: [slotId], references: [id], onDelete: Restrict)
+  slotId         String?
+  slot           Slot?         @relation(fields: [slotId], references: [id], onDelete: Restrict)
   courtSlotId    String?
   courtSlot      CourtSlot?    @relation(fields: [courtSlotId], references: [id], onDelete: Restrict)
   idempotencyKey String
@@ -91,6 +91,7 @@ model Booking {
   // Release only after the gateway confirms the checkout can no longer charge.
   @@unique([userId, idempotencyKey])
   @@unique([slotId], map: "one_active_booking_per_slot", where: raw("status NOT IN ('CANCELLED', 'EXPIRED')"))
+  @@unique([courtSlotId], map: "one_active_booking_per_court_slot", where: raw("\"courtSlotId\" IS NOT NULL AND status NOT IN ('CANCELLED', 'EXPIRED')"))
   @@index([userId, createdAt])
   @@index([status, holdExpiresAt])
   @@index([courtSlotId])
