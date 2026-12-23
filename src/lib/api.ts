@@ -3,7 +3,14 @@ const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const tokenResult = await authClient.$fetch('/token');
   const token = (tokenResult.data as { token?: string } | null)?.token;
-  const response = await fetch(`${baseUrl}${path}`, { ...init, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...init.headers } });
+  const response = await fetch(`${baseUrl}${path}`, {
+    ...init,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...init.headers,
+    },
+  });
   const body = await response.json().catch(() => null);
   if (!response.ok) throw new Error(body?.error ?? 'Request failed');
   return body as T;

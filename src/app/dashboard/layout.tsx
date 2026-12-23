@@ -1,5 +1,5 @@
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout';
 
 export default function DashboardRootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-    return <DashboardLayout>{children}</DashboardLayout>;
+  return <DashboardLayout>{children}</DashboardLayout>;
 }

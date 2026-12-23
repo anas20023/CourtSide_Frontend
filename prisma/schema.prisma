@@ -1,4 +1,3 @@
-
 generator client {
   provider        = "prisma-client"
   output          = "../src/generated/prisma"
@@ -116,40 +115,40 @@ model Payment {
 // Better Auth core, admin and JWT plugin fields
 
 model User {
-  id            String    @id
-  name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false)
-  image         String?
-  role          Role      @default(player)
-  banned        Boolean   @default(false)
-  banReason     String?
-  banExpires    DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @default(now()) @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  services      Service[]
-  bookings      Booking[]
+  id               String            @id
+  name             String
+  email            String            @unique
+  emailVerified    Boolean           @default(false)
+  image            String?
+  role             Role              @default(player)
+  banned           Boolean           @default(false)
+  banReason        String?
+  banExpires       DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @default(now()) @updatedAt
+  sessions         Session[]
+  accounts         Account[]
+  services         Service[]
+  bookings         Booking[]
   providerInterest ProviderInterest?
-  courts         Court[]
+  courts           Court[]
 
   @@map("user")
 }
 
 model ProviderInterest {
-  id                  String   @id @default(cuid())
-  userId              String   @unique
-  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                  String                    @id @default(cuid())
+  userId              String                    @unique
+  user                User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
   location            String
   phoneNumber         String
   email               String
-  descriptionMarkdown String   @db.Text
+  descriptionMarkdown String                    @db.Text
   status              ProviderApplicationStatus @default(PENDING)
   reviewedAt          DateTime?
   rejectionReason     String?
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @default(now()) @updatedAt
+  createdAt           DateTime                  @default(now())
+  updatedAt           DateTime                  @default(now()) @updatedAt
 
   @@index([createdAt])
 }
@@ -168,6 +167,7 @@ model Court {
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
   @@index([providerId, isActive])
   @@index([area])
 }
