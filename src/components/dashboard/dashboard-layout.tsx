@@ -6,7 +6,6 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import {
   Bell,
   CalendarDays,
-  ChevronDown,
   CreditCard,
   LayoutDashboard,
   Menu,
@@ -145,23 +144,27 @@ export function DashboardLayout({ children }: Readonly<{ children: React.ReactNo
             {collapsed ? '' : 'Workspace'}
           </p>
           <nav className="grid gap-1" aria-label="Dashboard navigation">
-            {navItems.map(({ label, href, icon: Icon }) => (
+            {navItems.map(({ label, href, icon: Icon }) =>
               (() => {
-                const hrefView = href.includes('?view=') ? new URLSearchParams(href.split('?')[1]).get('view') : null;
-                const active = hrefView ? currentView === hrefView : !currentView && pathname === href;
+                const hrefView = href.includes('?view=')
+                  ? new URLSearchParams(href.split('?')[1]).get('view')
+                  : null;
+                const active = hrefView
+                  ? currentView === hrefView
+                  : !currentView && pathname === href;
                 return (
-              <Link
-                className={`${collapsed ? 'lg:justify-center lg:px-0' : ''} ${active ? 'bg-secondary text-foreground' : 'text-muted-foreground'} flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition hover:bg-secondary hover:text-foreground`}
-                href={href}
-                key={label}
-                onClick={() => setMobileOpen(false)}
-              >
-                <Icon size={17} />
-                <span className={collapsed ? 'lg:hidden' : ''}>{label}</span>
-              </Link>
+                  <Link
+                    className={`${collapsed ? 'lg:justify-center lg:px-0' : ''} ${active ? 'bg-secondary text-foreground' : 'text-muted-foreground'} flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition hover:bg-secondary hover:text-foreground`}
+                    href={href}
+                    key={label}
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    <Icon size={17} />
+                    <span className={collapsed ? 'lg:hidden' : ''}>{label}</span>
+                  </Link>
                 );
-              })()
-            ))}
+              })(),
+            )}
           </nav>
         </div>
         <div className="border-t border-border p-3 flex flex-col justify-between">
@@ -234,13 +237,26 @@ export function DashboardLayout({ children }: Readonly<{ children: React.ReactNo
               <Bell size={18} />
             </Button>
             <div className="hidden h-6 w-px bg-border sm:block" />
-            <Link
+            <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-lime text-xs font-extrabold text-foreground">
+              {user?.image ? (
+                <span
+                  className="size-full bg-cover bg-center"
+                  role="img"
+                  aria-label={`${user.name} avatar`}
+                  style={{
+                    backgroundImage: `url(${user.image})`,
+                  }}
+                />
+              ) : (
+                initials
+              )}
+            </span>
+            <p
               className="hidden items-center gap-2 text-sm font-semibold sm:flex"
-              href={`/dashboard/${role}`}
             >
               {user?.name || 'Account'}
-              <ChevronDown size={15} className="text-court-muted" />
-            </Link>
+              {/* <ChevronDown size={15} className="text-court-muted" /> */}
+            </p>
           </div>
         </header>
         <div>{children}</div>
