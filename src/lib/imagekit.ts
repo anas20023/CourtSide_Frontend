@@ -1,3 +1,4 @@
+import { authClient } from './auth-client';
 export async function uploadToImageKit(
   file: File,
   folder: string,
@@ -27,4 +28,3 @@ export async function uploadToImageKit(
   if (!response.ok) throw new Error(result.message ?? 'Image upload failed.');
   return { url: result.url as string, fileId: result.fileId as string };
 }
-import { authClient } from './auth-client';
