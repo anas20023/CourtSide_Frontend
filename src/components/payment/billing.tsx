@@ -188,8 +188,8 @@ export function Billing({
           </p>
           <p className="my-4 text-sm text-muted-foreground">
             {resume
-              ? 'Only resume if you have not already paid. This opens your existing checkout.'
-              : 'Choose your payment method and enter payment details on SSLCOMMERZ.'}
+              ? 'Resume your existing checkout only if you haven’t paid.'
+              : 'Choose your payment method on SSLCOMMERZ.'}
           </p>
           {error && (
             <p role="alert" className="mb-3 text-sm font-medium">

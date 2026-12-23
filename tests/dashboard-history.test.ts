@@ -9,6 +9,7 @@ for (const role of ['player', 'provider', 'admin'] as const) {
     const html = renderToStaticMarkup(createElement(BookingPanel, { role }));
     assert.match(html, /aria-label="Active bookings"/);
     assert.match(html, /aria-label="Booking history"/);
+    assert.match(html, /id="booking-history"/);
   });
 
   test(`${role} dashboard separates current and past payments`, () => {
@@ -18,11 +19,3 @@ for (const role of ['player', 'provider', 'admin'] as const) {
     assert.equal(html.includes('View all payments together'), role === 'player');
   });
 }
-
-test('the standalone player history only shows previous bookings', () => {
-  const html = renderToStaticMarkup(
-    createElement(BookingPanel, { role: 'player', history: true }),
-  );
-  assert.match(html, /aria-label="Booking history"/);
-  assert.doesNotMatch(html, /aria-label="Active bookings"/);
-});

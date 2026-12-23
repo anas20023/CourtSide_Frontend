@@ -4,6 +4,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowLeft,
+  UserRound,
+  Timer,
+  ReceiptText,
   CalendarDays,
   MapPin,
   CircleCheck,
@@ -12,7 +15,7 @@ import {
   LoaderCircle,
 } from 'lucide-react';
 import { Navbar } from '@/components/landing/navbar';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from './status-badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { authClient } from '@/lib/auth-client';
@@ -54,7 +57,7 @@ export function PaymentScreen({ id, checkout = false }: { id?: string; checkout?
       <main className="mx-auto w-[calc(100%-32px)] max-w-290 wrap-anywhere py-8 sm:w-[calc(100%-48px)] sm:py-12">
         {!valid ? (
           <Notice title={id ? 'Invalid booking reference' : 'Payment confirmation pending'}>
-            Open your payment history to check the booking before making another payment.
+            Check your payment history before paying again.
           </Notice>
         ) : isPending ? (
           <Verifying />
@@ -93,7 +96,7 @@ function Notice({
           href={login ? '/login' : dashboard ? '/dashboard/player' : history}
           className={buttonVariants({ className: 'mt-2 w-full sm:w-auto' })}
         >
-          {login ? 'Sign in' : dashboard ? 'Return to dashboard' : 'Payment history'}
+          {login ? 'Sign in' : dashboard ? 'Dashboard' : 'Payment history'}
         </Link>
         {!login && !dashboard && (
           <Link className="text-sm font-semibold hover:underline" href={bookings}>
@@ -229,34 +232,28 @@ function PaymentDetails({ id, checkout }: { id: string; checkout: boolean }) {
                 {titles[state]}
               </p>
             )}
-            {state === 'paid' && status === 'PAID' && (
-              <p>Payment received. Your booking is awaiting provider approval.</p>
-            )}
+            {state === 'paid' && status === 'PAID' && <p>Awaiting provider approval.</p>}
             {state === 'review' && (
               <p role="alert">
-                Your payment needs manual verification. Please do not pay again.{' '}
+                Manual review required. Please do not pay again.{' '}
                 <Link className="underline" href="/contact">
                   Contact support
                 </Link>
               </p>
             )}
-            {pending && (
-              <p>
-                We’re waiting for confirmation. If you already paid, check again before taking any
-                other action.
-              </p>
-            )}
-            {state === 'failed' && (
-              <p>The last payment attempt failed. You can retry while the reservation is active.</p>
-            )}
-            {state === 'closed' && <p>This reservation is no longer available for payment.</p>}
+            {pending && <p>Already paid? Check the status before continuing.</p>}
+            {state === 'failed' && <p>You can retry while the reservation is active.</p>}
+            {state === 'closed' && <p>This reservation is closed.</p>}
             {state === 'unsupported' && (
               <p>Online checkout requires a booking of at least BDT 10 in Bangladeshi taka.</p>
             )}
             {status === 'PENDING' && (payable || (pending && seconds > 0 && !unavailable)) && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-accent px-4 py-3 text-accent-foreground">
                 <div>
-                  <p className="font-semibold">Reservation expires in</p>
+                  <p className="flex items-center gap-2 font-semibold">
+                    <Timer size={16} aria-hidden />
+                    Hold expires in
+                  </p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {dateTime(payment.booking.holdExpiresAt)} · Dhaka
                   </p>
@@ -310,9 +307,12 @@ function PaymentDetails({ id, checkout }: { id: string; checkout: boolean }) {
                     </p>
                   </div>
                 </div>
-                <div>
-                  <p className="font-semibold">{booking.user.name}</p>
-                  <p className="text-muted-foreground">{booking.user.email}</p>
+                <div className="flex gap-2">
+                  <UserRound size={17} aria-hidden className="mt-0.5 shrink-0 text-brand" />
+                  <div>
+                    <p className="font-semibold">{booking.user.name}</p>
+                    <p className="text-muted-foreground">{booking.user.email}</p>
+                  </div>
                 </div>
               </>
             )}
@@ -322,15 +322,18 @@ function PaymentDetails({ id, checkout }: { id: string; checkout: boolean }) {
               </Button>
             )}
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 border-t pt-4 [&_dt]:text-muted-foreground [&_dd]:text-right">
-              <dt>Reference</dt>
+              <dt className="flex items-center gap-1.5">
+                <ReceiptText size={15} aria-hidden />
+                Reference
+              </dt>
               <dd className="text-xs">{id}</dd>
               <dt>Booking</dt>
               <dd>
-                <Badge>{status}</Badge>
+                <StatusBadge status={payment.booking.status} />
               </dd>
               <dt>Payment</dt>
               <dd>
-                <Badge>{payment.status}</Badge>
+                <StatusBadge status={payment.status} />
               </dd>
               {payment.paidAt && (
                 <>
@@ -364,7 +367,7 @@ function PaymentDetails({ id, checkout }: { id: string; checkout: boolean }) {
             {!showForm && (
               <Link
                 className={buttonVariants({ variant: 'secondary' })}
-                href={archived ? '/dashboard/player?view=history' : bookings}
+                href={archived ? bookings + '#booking-history' : bookings}
               >
                 {state === 'paid' ? 'View booking' : 'Return to bookings'}
               </Link>

@@ -8,7 +8,6 @@ import {
   CalendarDays,
   ChevronDown,
   CreditCard,
-  History,
   LayoutDashboard,
   Menu,
   PanelLeftClose,
@@ -94,7 +93,6 @@ export function DashboardLayout({ children }: Readonly<{ children: React.ReactNo
               href: `/dashboard/${role}?view=bookings`,
               icon: CalendarDays,
             },
-            { label: 'Booking History', href: `/dashboard/${role}?view=history`, icon: History },
             { label: 'Payments', href: `/dashboard/${role}?view=payments`, icon: CreditCard },
             {
               label: 'Settings',

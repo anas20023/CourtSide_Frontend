@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { AdminDashboard } from '@/components/dashboard/admin-dashboard';
 import { PlayerDashboard } from '@/components/dashboard/player-dashboard';
@@ -61,7 +61,7 @@ async function DashboardContent({
         <DashboardShell
           eyebrow="Admin workspace"
           title="Booking management"
-          description="Manage active bookings and review past bookings across all courts."
+          description="All courts · Current and past bookings"
         >
           <BookingPanel role="admin" />
         </DashboardShell>
@@ -71,7 +71,7 @@ async function DashboardContent({
         <DashboardShell
           eyebrow="Admin workspace"
           title="Payment management"
-          description="Review payments for current and past bookings across all courts."
+          description="All courts · Current and past payments"
         >
           <BookingPanel role="admin" paymentsOnly />
         </DashboardShell>
@@ -94,7 +94,7 @@ async function DashboardContent({
         <DashboardShell
           eyebrow="Provider workspace"
           title="Bookings"
-          description="Manage active bookings and review past bookings on your courts and turfs."
+          description="Current and past reservations on your courts"
         >
           <BookingPanel role="provider" />
         </DashboardShell>
@@ -104,7 +104,7 @@ async function DashboardContent({
         <DashboardShell
           eyebrow="Provider workspace"
           title="Payments"
-          description="Review payments for current and past bookings on your courts and turfs."
+          description="Current and past payments on your courts"
         >
           <BookingPanel role="provider" paymentsOnly />
         </DashboardShell>
@@ -116,27 +116,18 @@ async function DashboardContent({
       <DashboardShell
         eyebrow="Player workspace"
         title="Your bookings"
-        description="Manage active reservations and review your past bookings."
+        description="Current and past reservations"
       >
         <BookingPanel key="bookings" role="player" />
       </DashboardShell>
     );
-  if (view === 'history')
-    return (
-      <DashboardShell
-        eyebrow="Player workspace"
-        title="Booking history"
-        description="Review completed, cancelled, and expired bookings."
-      >
-        <BookingPanel key="history" role="player" history />
-      </DashboardShell>
-    );
+  if (view === 'history') redirect('/dashboard/player?view=bookings#booking-history');
   if (view === 'payments')
     return (
       <DashboardShell
         eyebrow="Player workspace"
         title="Payments"
-        description="Review payments for your current and past bookings."
+        description="Current and past court payments"
       >
         <BookingPanel key="paymentsOnly" role="player" paymentsOnly />
       </DashboardShell>

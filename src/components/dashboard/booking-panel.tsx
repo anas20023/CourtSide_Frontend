@@ -1,9 +1,25 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  CalendarDays,
+  ChevronDown,
+  Clock3,
+  CreditCard,
+  Hash,
+  History,
+  Mail,
+  MapPin,
+  ReceiptText,
+  Timer,
+  UserRound,
+  RefreshCw,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 import { apiFetch, ApiError } from '@/lib/api';
+import { StatusBadge } from '@/components/payment/status-badge';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -75,6 +91,31 @@ async function load(
   };
 }
 
+const day = new Intl.DateTimeFormat('en-BD', { timeZone: 'Asia/Dhaka', dateStyle: 'medium' });
+const clock = new Intl.DateTimeFormat('en-BD', { timeZone: 'Asia/Dhaka', timeStyle: 'short' });
+
+function Schedule({ booking }: { booking: Row['booking'] }) {
+  const slot = booking.courtSlot;
+  if (!slot || !booking.bookingDate) return <>Schedule unavailable</>;
+  const range =
+    'holdExpiresAt' in booking
+      ? clock.formatRange(new Date(slot.startsAt), new Date(slot.endsAt))
+      : slot.startsAt + ' – ' + slot.endsAt;
+  return (
+    <>
+      <p className="flex items-center gap-1.5 font-medium">
+        <CalendarDays aria-hidden size={14} className="text-brand" />
+        {day.format(new Date(booking.bookingDate))}
+      </p>
+      <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+        <Clock3 aria-hidden size={14} />
+        {range}
+        <span className="xl:sr-only">Dhaka</span>
+      </p>
+    </>
+  );
+}
+
 function PlayerAction({ row, now }: { row: Row; now: number }) {
   const { id, booking, payment, verified } = row;
   const status = verified?.booking.status ?? booking.status;
@@ -87,7 +128,7 @@ function PlayerAction({ row, now }: { row: Row; now: number }) {
     booking.bookingDate &&
     slot &&
     Date.parse(slot.startsAt) > now;
-  let label = 'View details';
+  let label = '';
   if (payment?.status === 'REFUNDED') label = 'View refund status';
   else if (state === 'review') label = 'Under review';
   else if (state === 'checking' || state === 'resume') label = 'Check status';
@@ -99,7 +140,7 @@ function PlayerAction({ row, now }: { row: Row; now: number }) {
   else if (status === 'PENDING') label = 'Check status';
   return (
     <>
-      {payment && (
+      {payment && label && (
         <Link
           className={buttonVariants({ size: 'sm', variant: eligible ? 'default' : 'secondary' })}
           href={eligible ? '/checkout/' + encodeURIComponent(id) : result}
@@ -122,11 +163,9 @@ function PlayerAction({ row, now }: { row: Row; now: number }) {
 
 export function BookingPanel({
   role,
-  history = false,
   paymentsOnly = false,
 }: {
   role: Role;
-  history?: boolean;
   paymentsOnly?: boolean;
 }) {
   const [revision, refresh] = useState(0);
@@ -158,25 +197,9 @@ export function BookingPanel({
       reload();
     }
   }
-  const lists: List[] = allPayments ? ['all'] : history ? ['history'] : ['active', 'history'];
+  const lists: List[] = allPayments ? ['all'] : ['active', 'history'];
   return (
     <div className="grid min-w-0 grid-cols-1 gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {paymentsOnly && role === 'player' && (
-          <Button variant="secondary" size="sm" onClick={() => setAllPayments((value) => !value)}>
-            {allPayments ? 'Show current and past separately' : 'View all payments together'}
-          </Button>
-        )}
-        <Button
-          className="ml-auto"
-          variant="secondary"
-          size="sm"
-          onClick={reload}
-          disabled={updating}
-        >
-          <RefreshCw size={15} aria-hidden /> Refresh
-        </Button>
-      </div>
       {lists.map((list) => (
         <BookingList
           key={list}
@@ -186,6 +209,36 @@ export function BookingPanel({
           revision={revision}
           reload={reload}
           confirm={confirm}
+          controls={
+            list !== 'history' && (
+              <>
+                {paymentsOnly && role === 'player' && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    aria-label={
+                      allPayments
+                        ? 'Show current and past separately'
+                        : 'View all payments together'
+                    }
+                    onClick={() => setAllPayments((value) => !value)}
+                  >
+                    {allPayments ? 'Group by booking' : 'All payments'}
+                  </Button>
+                )}
+                <Button
+                  size="icon"
+                  variant="secondary"
+                  title="Refresh"
+                  aria-label="Refresh"
+                  onClick={reload}
+                  disabled={updating}
+                >
+                  <RefreshCw size={16} aria-hidden />
+                </Button>
+              </>
+            )
+          }
         />
       ))}
       <ConfirmDialog
@@ -209,6 +262,7 @@ function BookingList({
   revision,
   reload,
   confirm,
+  controls,
 }: {
   role: Role;
   list: List;
@@ -216,9 +270,11 @@ function BookingList({
   revision: number;
   reload: () => void;
   confirm: (action: Action) => void;
+  controls: React.ReactNode;
 }) {
   const history = list === 'history';
-  const showActions = role === 'player' || !history;
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const Icon = history ? History : paymentsOnly ? CreditCard : CalendarDays;
   const title =
     list === 'all'
       ? 'All payments'
@@ -260,21 +316,22 @@ function BookingList({
   }, [data]);
 
   return (
-    <Card aria-label={title}>
-      <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <CardTitle>{title}</CardTitle>
-          {history && (
-            <p className="mt-1 text-xs text-muted-foreground">
-              Completed, cancelled, and expired bookings
-            </p>
-          )}
-        </div>
+    <Card
+      aria-label={title}
+      id={history ? (paymentsOnly ? 'payment-history' : 'booking-history') : undefined}
+      className="scroll-mt-24 bg-card"
+    >
+      <CardHeader className="flex flex-wrap items-center gap-2 sm:gap-3">
+        <Icon size={19} aria-hidden className="text-brand" />
+        <CardTitle className="text-base sm:text-lg">{title}</CardTitle>
         {data && (
-          <Badge>
-            {data.meta.total} {data.meta.total === 1 ? 'record' : 'records'}
+          <Badge className="tabular-nums">
+            {data.meta.total}
+            <span className="sr-only"> records</span>
           </Badge>
         )}
+        {history && <span className="sr-only">Completed, cancelled, and expired bookings</span>}
+        {controls && <div className="ml-auto flex items-center gap-1">{controls}</div>}
       </CardHeader>
       <CardContent className="p-0 sm:p-0">
         {loading ? (
@@ -302,20 +359,25 @@ function BookingList({
                   : 'No active bookings.'}
           </p>
         ) : (
-          <Table className="max-xl:block wrap-anywhere xl:table-fixed xl:[&_td:first-child]:pl-6 xl:[&_th:first-child]:pl-6 xl:[&_td:last-child]:pr-6 xl:[&_th:last-child]:pr-6 [&_thead]:max-xl:sr-only [&_tbody]:max-xl:block [&_td]:max-xl:block [&_td]:max-xl:px-0 [&_td]:max-xl:py-1">
+          <Table className="max-xl:block wrap-anywhere xl:table-fixed [&_thead]:bg-court-panel [&_th]:text-[11px] [&_th]:font-semibold [&_th]:tracking-wide xl:[&_td:first-child]:pl-6 xl:[&_th:first-child]:pl-6 xl:[&_td:last-child]:pr-6 xl:[&_th:last-child]:pr-6 [&_thead]:max-xl:sr-only [&_tbody]:max-xl:block [&_td]:max-xl:block [&_td]:max-xl:px-0 [&_td]:max-xl:py-1">
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[26%]">Court and reference</TableHead>
-                <TableHead>Slot (Dhaka)</TableHead>
+                <TableHead className="w-[26%]">Court</TableHead>
+                <TableHead>Time (Dhaka)</TableHead>
                 <TableHead>Payment</TableHead>
-                <TableHead className="w-[15%]">Booking</TableHead>
-                {showActions && <TableHead className="text-right">Actions</TableHead>}
+                <TableHead className="w-[17%]">Booking</TableHead>
+                <TableHead className="text-right">
+                  <span className="sr-only">Actions</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.items.map((row) => {
                 const { id, booking, payment, verified } = row;
                 const slot = booking.courtSlot;
+                const open = expanded === id;
+                const detailsId = list + '-' + id;
+                const court = slot?.court.name ?? 'Court unavailable';
                 const status = verified?.booking.status ?? booking.status;
                 const nextStatus = managementAction(status, payment?.status);
                 const original = 'payment' in booking ? booking.payment : null;
@@ -333,61 +395,58 @@ function BookingList({
                         paymentState(verified, now),
                       )));
                 return (
-                  <TableRow
-                    key={id}
-                    className="max-xl:grid max-xl:grid-cols-1 max-xl:gap-x-4 max-xl:gap-y-1 max-xl:p-5 sm:max-xl:grid-cols-2 sm:max-xl:px-6"
-                  >
-                    <TableCell>
-                      <p className="font-semibold">{slot?.court.name ?? 'Court unavailable'}</p>
-                      <p>{slot?.court.area}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">{id}</p>
-                      {role !== 'player' && 'user' in booking && (
-                        <p className="mt-2 text-xs">
-                          {booking.user.name} · {booking.user.email}
-                        </p>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-xs sm:max-xl:text-right">
-                      {slot && booking.bookingDate ? (
-                        'holdExpiresAt' in booking ? (
+                  <Fragment key={id}>
+                    <TableRow className="max-sm:relative max-xl:grid max-xl:grid-cols-[1fr_auto] max-xl:items-center max-xl:gap-x-2 max-xl:gap-y-1 max-xl:p-4 sm:max-xl:grid-cols-[1.25fr_1fr_auto] sm:max-xl:px-6 xl:[&_td]:py-4">
+                      <TableCell className="max-sm:col-span-2 max-sm:pr-11">
+                        <p className="font-semibold">{court}</p>
+                        {slot && (
+                          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <MapPin size={14} aria-hidden />
+                            {slot.court.area}
+                          </p>
+                        )}
+                        {role !== 'player' && 'user' in booking && (
+                          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <UserRound size={14} aria-hidden />
+                            {booking.user.name}
+                          </p>
+                        )}
+                      </TableCell>
+                      <TableCell className="max-sm:col-span-2">
+                        <Schedule booking={booking} />
+                        {status === 'PENDING' && 'holdExpiresAt' in booking && (
+                          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <Timer aria-hidden size={14} />
+                            Hold ends {dateTime(booking.holdExpiresAt)}
+                          </p>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        {payment ? (
                           <>
-                            {dateTime(slot.startsAt)} – {dateTime(slot.endsAt)}
+                            <p className="mb-1 flex items-center gap-1.5 font-semibold tabular-nums">
+                              <CreditCard
+                                size={15}
+                                aria-hidden
+                                className="text-muted-foreground xl:hidden"
+                              />
+                              {money(payment)}
+                            </p>
+                            <span className="sr-only">Payment </span>
+                            <StatusBadge status={payment.status} />
                           </>
                         ) : (
-                          <>
-                            {booking.bookingDate.slice(0, 10)} · {slot.startsAt} – {slot.endsAt}
-                          </>
-                        )
-                      ) : (
-                        'Schedule unavailable'
-                      )}
-                      {status === 'PENDING' && 'holdExpiresAt' in booking && (
-                        <p className="text-muted-foreground">
-                          Hold ends {dateTime(booking.holdExpiresAt)}
-                        </p>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      {payment ? (
-                        <>
-                          <p className="mb-1 font-semibold tabular-nums">{money(payment)}</p>
-                          <span className="xl:sr-only">Payment </span>
-                          <Badge>{payment.status}</Badge>
-                          {payment.paidAt && (
-                            <p className="text-xs">Paid {dateTime(payment.paidAt)}</p>
-                          )}
-                        </>
-                      ) : (
-                        'No payment record'
-                      )}
-                    </TableCell>
-                    <TableCell className="sm:max-xl:text-right">
-                      <span className="xl:sr-only">Booking </span>
-                      <Badge>{status}</Badge>
-                    </TableCell>
-                    {showActions && (
-                      <TableCell className="max-xl:col-span-full">
-                        <div className="flex flex-wrap gap-2 max-xl:mt-2 xl:justify-end">
+                          'No payment record'
+                        )}
+                      </TableCell>
+                      <TableCell className="max-sm:self-end max-sm:text-right">
+                        <span className="mb-1 block text-xs text-muted-foreground sm:sr-only">
+                          Booking
+                        </span>
+                        <StatusBadge status={status} />
+                      </TableCell>
+                      <TableCell className="sm:max-xl:col-span-2 max-sm:col-span-full ">
+                        <div className="flex flex-wrap items-center justify-end gap-2">
                           {role === 'player' ? (
                             <PlayerAction row={row} now={now} />
                           ) : (
@@ -420,10 +479,69 @@ function BookingList({
                               Cancel
                             </Button>
                           )}
+                          <Button
+                            size="icon"
+                            className="max-sm:absolute max-sm:top-4 max-sm:right-4"
+                            variant={open ? 'soft' : 'secondary'}
+                            aria-label={
+                              (open ? 'Hide' : 'Show') + ' details for ' + court + ', ' + id
+                            }
+                            title={open ? 'Hide details' : 'View details'}
+                            aria-expanded={open}
+                            aria-controls={open ? detailsId : undefined}
+                            onClick={() => setExpanded(open ? null : id)}
+                          >
+                            <ChevronDown
+                              size={17}
+                              aria-hidden
+                              className={open ? 'rotate-180' : ''}
+                            />
+                          </Button>
                         </div>
                       </TableCell>
+                    </TableRow>
+                    {open && (
+                      <TableRow className="bg-court-panel max-xl:block">
+                        <TableCell colSpan={5} className="max-xl:mx-4 sm:max-xl:mx-6">
+                          <div
+                            id={detailsId}
+                            className="flex flex-wrap items-center gap-x-8 gap-y-3 py-2 text-xs"
+                          >
+                            <div className="flex min-w-0 items-center gap-2">
+                              <Hash aria-hidden size={15} className="shrink-0 text-brand" />
+                              <div>
+                                <p className="text-muted-foreground">Booking reference</p>
+                                <p className="select-all font-medium">{id}</p>
+                              </div>
+                            </div>
+                            {payment?.paidAt && (
+                              <div className="flex items-center gap-2">
+                                <ReceiptText aria-hidden size={16} className="text-brand" />
+                                <div>
+                                  <p className="text-muted-foreground">Paid on (Dhaka)</p>
+                                  {dateTime(payment.paidAt)}
+                                </div>
+                              </div>
+                            )}
+                            {role !== 'player' && 'user' in booking && (
+                              <p className="flex min-w-0 items-center gap-2">
+                                <Mail aria-hidden size={15} className="shrink-0 text-brand" />
+                                {booking.user.email}
+                              </p>
+                            )}
+                            {role === 'player' && payment && (
+                              <Link
+                                href={'/payment/result?bookingId=' + encodeURIComponent(id)}
+                                className="font-semibold underline underline-offset-4"
+                              >
+                                Payment details
+                              </Link>
+                            )}
+                          </div>
+                        </TableCell>
+                      </TableRow>
                     )}
-                  </TableRow>
+                  </Fragment>
                 );
               })}
             </TableBody>
