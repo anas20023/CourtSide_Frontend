@@ -2,7 +2,7 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 
-@theme inline {
+@theme {
     --color-background: #f6f8f2;
     --color-foreground: #0f3d2e;
     --color-card: #ffffff;
@@ -29,6 +29,9 @@
     --color-court-muted: #829186;
     --color-court-light-copy: #b7cabe;
     --color-court-heading-muted: #94a69a;
+}
+
+@theme inline {
     --font-sans: var(--font-sans);
     --font-heading: var(--font-sans);
     --radius-sm: 0.6rem;
@@ -52,5 +55,27 @@
         bottom: 1rem !important;
         z-index: 60;
         width: min(14rem, calc(100vw - 2rem));
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    .payment-surface {
+        color-scheme: dark;
+        --color-background: #10251e;
+        --color-card: #162f26;
+        --color-court-wash: #0c1f19;
+        --color-foreground: #f6f8f2;
+        --color-muted-foreground: #bfd3c7;
+        --color-border: #466354;
+        --color-input: #769784;
+        --color-brand: #99e0b2;
+        --color-ring: #99e0b2;
+        --color-primary: #b2edc8;
+        --color-primary-hover: #99e0b2;
+        --color-primary-foreground: #0f3d2e;
+        --color-secondary: #294939;
+        --color-secondary-foreground: #f6f8f2;
+        --color-accent: #355a46;
+        --color-accent-foreground: #f6f8f2;
     }
 }

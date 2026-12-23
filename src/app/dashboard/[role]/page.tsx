@@ -37,30 +37,110 @@ async function DashboardContent({
   }
   if (role === 'admin') {
     if (view === 'users')
-      return <DashboardShell eyebrow="Admin workspace" title="User management" description="Manage platform accounts with Better Auth."><AdminUserManagement /></DashboardShell>;
+      return (
+        <DashboardShell
+          eyebrow="Admin workspace"
+          title="User management"
+          description="Manage platform accounts with Better Auth."
+        >
+          <AdminUserManagement />
+        </DashboardShell>
+      );
     if (view === 'courts')
-      return <DashboardShell eyebrow="Admin workspace" title="Court management" description="Review and publish the platform inventory."><AdminCourtsPanel /></DashboardShell>;
+      return (
+        <DashboardShell
+          eyebrow="Admin workspace"
+          title="Court management"
+          description="Review and publish the platform inventory."
+        >
+          <AdminCourtsPanel />
+        </DashboardShell>
+      );
     if (view === 'bookings')
-      return <DashboardShell eyebrow="Admin workspace" title="Booking management" description="Review booking activity and take operational actions."><BookingPanel role="admin" /></DashboardShell>;
+      return (
+        <DashboardShell
+          eyebrow="Admin workspace"
+          title="Booking management"
+          description="Review booking activity and take operational actions."
+        >
+          <BookingPanel role="admin" />
+        </DashboardShell>
+      );
     if (view === 'payments')
-      return <DashboardShell eyebrow="Admin workspace" title="Payment management" description="Review payment status alongside every booking."><BookingPanel role="admin" /></DashboardShell>;
+      return (
+        <DashboardShell
+          eyebrow="Admin workspace"
+          title="Payment management"
+          description="Review payments for active bookings."
+        >
+          <BookingPanel role="admin" />
+        </DashboardShell>
+      );
     return <AdminDashboard />;
   }
   if (role === 'provider') {
     if (view === 'inventory')
-      return <DashboardShell eyebrow="Provider workspace" title="Provider inventory" description="Publish courts and turfs, manage images, prices, and available slots."><ProviderInventoryPanel /></DashboardShell>;
+      return (
+        <DashboardShell
+          eyebrow="Provider workspace"
+          title="Provider inventory"
+          description="Publish courts and turfs, manage images, prices, and available slots."
+        >
+          <ProviderInventoryPanel />
+        </DashboardShell>
+      );
     if (view === 'bookings')
-      return <DashboardShell eyebrow="Provider workspace" title="Bookings" description="Manage bookings made on your courts and turfs."><BookingPanel role="provider" /></DashboardShell>;
+      return (
+        <DashboardShell
+          eyebrow="Provider workspace"
+          title="Bookings"
+          description="Manage bookings made on your courts and turfs."
+        >
+          <BookingPanel role="provider" />
+        </DashboardShell>
+      );
     if (view === 'payments')
-      return <DashboardShell eyebrow="Provider workspace" title="Payments" description="Review and update payment status for your bookings."><BookingPanel role="provider" /></DashboardShell>;
+      return (
+        <DashboardShell
+          eyebrow="Provider workspace"
+          title="Payments"
+          description="Review payments for active court bookings."
+        >
+          <BookingPanel role="provider" />
+        </DashboardShell>
+      );
     return <ProviderDashboard />;
   }
   if (view === 'bookings')
-    return <DashboardShell eyebrow="Player workspace" title="Your bookings" description="Manage upcoming court bookings."><BookingPanel role="player" /></DashboardShell>;
+    return (
+      <DashboardShell
+        eyebrow="Player workspace"
+        title="Your bookings"
+        description="Manage upcoming court bookings."
+      >
+        <BookingPanel key="bookings" role="player" />
+      </DashboardShell>
+    );
   if (view === 'history')
-    return <DashboardShell eyebrow="Player workspace" title="Booking history" description="Review completed, cancelled, and expired bookings."><BookingPanel role="player" history /></DashboardShell>;
+    return (
+      <DashboardShell
+        eyebrow="Player workspace"
+        title="Booking history"
+        description="Review completed, cancelled, and expired bookings."
+      >
+        <BookingPanel key="history" role="player" history />
+      </DashboardShell>
+    );
   if (view === 'payments')
-    return <DashboardShell eyebrow="Player workspace" title="Payments" description="Review payment status for your bookings."><BookingPanel role="player" paymentsOnly /></DashboardShell>;
+    return (
+      <DashboardShell
+        eyebrow="Player workspace"
+        title="Payments"
+        description="Review payment status for your bookings."
+      >
+        <BookingPanel key="paymentsOnly" role="player" paymentsOnly />
+      </DashboardShell>
+    );
   return <PlayerDashboard />;
 }
 
@@ -74,7 +154,11 @@ export default function DashboardPage({
   return (
     <Suspense
       fallback={
-        <main className="mx-auto grid max-w-290 gap-4 px-4 py-24"><Skeleton className="h-12 w-56" /><Skeleton className="h-28 w-full" /><Skeleton className="h-64 w-full" /></main>
+        <main className="mx-auto grid max-w-290 gap-4 px-4 py-24">
+          <Skeleton className="h-12 w-56" />
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </main>
       }
     >
       <DashboardContent params={params} searchParams={searchParams} />

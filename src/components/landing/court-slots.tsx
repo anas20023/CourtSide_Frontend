@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
+import { money } from '@/lib/payments';
 import { apiFetch, ApiError } from '@/lib/api';
 import type { PublicCourt, PublicSlot } from '@/lib/public-courts';
 import { Button } from '@/components/ui/button';
@@ -44,37 +45,41 @@ export function CourtSlots({ court, initialTime }: { court: PublicCourt; initial
   const router = useRouter();
   const [selection, select] = useState<{ slot: PublicSlot; key: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [booked, setBooked] = useState<string[]>([]);
+  const [reservation, setReservation] = useState<{ slotId: string; fetchedAt: number }>();
+  const reserved = reservation?.fetchedAt === initialTime ? reservation.slotId : null;
   const [error, setError] = useState('');
   const [expanded, setExpanded] = useState(false);
   const [now, setNow] = useState(initialTime);
   useEffect(() => {
+    function restore(event: PageTransitionEvent) {
+      if (event.persisted) router.refresh();
+    }
+    window.addEventListener('pageshow', restore);
     const timer = setInterval(() => setNow(Date.now()), 15000);
-    return () => clearInterval(timer);
-  }, []);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('pageshow', restore);
+    };
+  }, [router]);
   const slots = court.slots;
   function status(slot: PublicSlot) {
-    if (booked.includes(slot.id) || slot.status === 'booked') return 'Booked';
+    if (reserved === slot.id || slot.status === 'booked') return 'Booked';
     if (slot.status === 'unavailable') return 'Unavailable';
     if (slot.status === 'ended' || Date.parse(slot.endsAt) <= now) return 'Ended';
     if (slot.status === 'in-progress' || Date.parse(slot.startsAt) <= now) return 'In progress';
     return null;
   }
   const upcoming = slots.filter((slot) => !status(slot));
+  const keys = useRef(new Map<string, string>());
   const amount = (slot: PublicSlot) =>
-    new Intl.NumberFormat('en-GB', {
-      style: 'currency',
-      currency: court.currency,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    }).format(slot.priceMinor / 100);
+    money({ amountMinor: slot.priceMinor, currency: court.currency });
   async function book() {
     if (!selection || busy) return;
     const { slot, key } = selection;
     setBusy(true);
     setError('');
     try {
-      await apiFetch('/bookings', {
+      const booking = await apiFetch<{ id: string }>('/bookings', {
         method: 'POST',
         body: JSON.stringify({
           courtSlotId: slot.id,
@@ -88,11 +93,17 @@ export function CourtSlots({ court, initialTime }: { court: PublicCourt; initial
           },
         }),
       });
-      setBooked((ids) => [...ids, slot.id]);
+      keys.current.delete(court.date + ':' + slot.id);
+      setReservation({ slotId: slot.id, fetchedAt: initialTime });
       select(null);
+      router.push('/checkout/' + encodeURIComponent(booking.id));
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Booking failed. Please try again.');
+      setError(
+        e instanceof ApiError && e.status < 500
+          ? e.message
+          : 'Booking could not be confirmed. Check My bookings or retry the same request.',
+      );
       if (e instanceof ApiError && [404, 409, 422].includes(e.status)) {
         select(null);
         router.refresh();
@@ -143,7 +154,10 @@ export function CourtSlots({ court, initialTime }: { court: PublicCourt; initial
                       aria-label={`Book ${court.name} on ${day} at ${hours} for ${amount(slot)}`}
                       onClick={() => {
                         setError('');
-                        select({ slot, key: crypto.randomUUID() });
+                        const request = court.date + ':' + slot.id;
+                        const key = keys.current.get(request) ?? crypto.randomUUID();
+                        keys.current.set(request, key);
+                        select({ slot, key });
                       }}
                     >
                       Book
@@ -169,9 +183,9 @@ export function CourtSlots({ court, initialTime }: { court: PublicCourt; initial
           )}
         </>
       )}
-      {booked.length > 0 && (
+      {reserved && (
         <p role="status" className="mt-2 text-sm text-brand">
-          Booking submitted for approval.{' '}
+          Booking reserved.{' '}
           <Link className="font-semibold underline" href="/dashboard/player?view=bookings">
             My bookings
           </Link>
@@ -187,7 +201,7 @@ export function CourtSlots({ court, initialTime }: { court: PublicCourt; initial
           open
           title={'Book ' + court.name + '?'}
           description={`${schedule(selection.slot).day}, ${schedule(selection.slot).hours} (Dhaka time) · ${amount(selection.slot)}`}
-          confirmLabel="Confirm booking"
+          confirmLabel="Confirm and continue"
           variant="default"
           pending={busy}
           onClose={() => {

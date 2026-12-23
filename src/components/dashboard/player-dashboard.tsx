@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { ArrowUpRight, CalendarDays, MapPin } from 'lucide-react';
 import { DashboardShell, DashboardStat } from './dashboard-shell';
-import { useEffect, useState } from 'react';
+import { getBookings } from '@/lib/payments';
+import { useRefreshOnReturn } from '@/components/payment/use-payment';
+import { useCallback, useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
@@ -63,6 +65,14 @@ type PlayerOverview = {
 };
 
 export function PlayerDashboard() {
+  const [count, setCount] = useState<number>();
+  const loadCount = useCallback(() => {
+    getBookings(1, false, undefined, 1)
+      .then(({ meta }) => setCount(meta.total))
+      .catch(() => setCount(undefined));
+  }, []);
+  useRefreshOnReturn(loadCount);
+  useEffect(loadCount, [loadCount]);
   const [data, setData] = useState<PlayerOverview | null>(null);
   useEffect(() => {
     apiFetch<PlayerOverview>('/overview/player')
@@ -81,7 +91,11 @@ export function PlayerDashboard() {
           value={String(data?.stats.availableCourts ?? '—')}
           note="Open to book"
         />
-        <DashboardStat label="Upcoming games" value="0" note="No bookings yet" />
+        <DashboardStat
+          label="Active bookings"
+          value={String(count ?? '—')}
+          note="Includes pending reservations"
+        />
         <DashboardStat label="Saved courts" value="0" note="Build your shortlist" />
       </div>
       <section className="mt-4 grid gap-4 lg:grid-cols-[1.25fr_.75fr]">
