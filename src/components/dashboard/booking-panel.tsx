@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { apiFetch, ApiError } from '@/lib/api';
 import { Badge } from '@/components/ui/badge';
@@ -47,10 +47,10 @@ async function load(
   page: number,
   role: Role,
   history: boolean,
-  paymentsOnly: boolean,
+  allPayments: boolean,
   signal: AbortSignal,
 ): Promise<Page<Row>> {
-  if (paymentsOnly && role === 'player') {
+  if (allPayments && role === 'player') {
     const { items, meta } = await getPaymentHistory({ page, pageSize: 10 }, signal);
     return {
       meta,
@@ -129,45 +129,16 @@ export function BookingPanel({
   history?: boolean;
   paymentsOnly?: boolean;
 }) {
-  const [result, setResult] = useState<{ query: string; data?: Page<Row>; error?: string }>();
   const [revision, refresh] = useState(0);
-  const [page, setPage] = useState(1);
-  const [now, setNow] = useState(0);
-  const [updating, setUpdating] = useState(false);
+  const [allPayments, setAllPayments] = useState(false);
   const [action, confirm] = useState<Action | null>(null);
+  const [updating, setUpdating] = useState(false);
   const reload = useCallback(() => {
     confirm(null);
     refresh((n) => n + 1);
   }, []);
   useRefreshOnReturn(reload);
-  const query = [role, history, paymentsOnly, page, revision].join('/');
-  const loading = result?.query !== query;
-  const data = loading ? undefined : result.data;
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    load(page, role, history, paymentsOnly, signal)
-      .then((data) => {
-        if (signal.aborted) return;
-        if (!data.items.length && page > 1) {
-          setPage(Math.max(1, data.meta.totalPages));
-          return;
-        }
-        setNow(Date.now());
-        setResult({ query, data });
-      })
-      .catch((e) => {
-        if (!signal.aborted) setResult({ query, error: paymentError(e) });
-      });
-    return () => controller.abort();
-  }, [page, role, history, paymentsOnly, query]);
-  useEffect(() => {
-    if (!data?.items.some((row) => row.verified?.booking.status === 'PENDING')) return;
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [data]);
-
-  async function update() {
+  async function updateBooking() {
     if (!action || updating) return;
     setUpdating(true);
     try {
@@ -187,21 +158,123 @@ export function BookingPanel({
       reload();
     }
   }
+  const lists: List[] = allPayments ? ['all'] : history ? ['history'] : ['active', 'history'];
   return (
-    <Card className="payment-surface bg-card text-foreground">
-      <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-        <CardTitle>
-          {paymentsOnly
-            ? 'Payment history'
-            : history
-              ? 'Booking history'
-              : role === 'player'
-                ? 'Your bookings'
-                : 'Active bookings'}
-        </CardTitle>
-        <Button variant="secondary" size="sm" onClick={reload} disabled={loading}>
-          <CalendarDays size={16} /> Refresh
+    <div className="grid min-w-0 grid-cols-1 gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {paymentsOnly && role === 'player' && (
+          <Button variant="secondary" size="sm" onClick={() => setAllPayments((value) => !value)}>
+            {allPayments ? 'Show current and past separately' : 'View all payments together'}
+          </Button>
+        )}
+        <Button
+          className="ml-auto"
+          variant="secondary"
+          size="sm"
+          onClick={reload}
+          disabled={updating}
+        >
+          <RefreshCw size={15} aria-hidden /> Refresh
         </Button>
+      </div>
+      {lists.map((list) => (
+        <BookingList
+          key={list}
+          role={role}
+          list={list}
+          paymentsOnly={paymentsOnly}
+          revision={revision}
+          reload={reload}
+          confirm={confirm}
+        />
+      ))}
+      <ConfirmDialog
+        open={!!action}
+        pending={updating}
+        title="Confirm booking action"
+        description={`Are you sure you want to ${action?.label ?? 'continue'}?`}
+        confirmLabel="Continue"
+        onClose={() => confirm(null)}
+        onConfirm={updateBooking}
+      />
+    </div>
+  );
+}
+
+type List = 'active' | 'history' | 'all';
+function BookingList({
+  role,
+  list,
+  paymentsOnly,
+  revision,
+  reload,
+  confirm,
+}: {
+  role: Role;
+  list: List;
+  paymentsOnly: boolean;
+  revision: number;
+  reload: () => void;
+  confirm: (action: Action) => void;
+}) {
+  const history = list === 'history';
+  const showActions = role === 'player' || !history;
+  const title =
+    list === 'all'
+      ? 'All payments'
+      : paymentsOnly
+        ? history
+          ? 'Payment history'
+          : 'Payments for active bookings'
+        : history
+          ? 'Booking history'
+          : 'Active bookings';
+  const [result, setResult] = useState<{ query: string; data?: Page<Row>; error?: string }>();
+  const [page, setPage] = useState(1);
+  const [now, setNow] = useState(0);
+  const query = [role, list, paymentsOnly, page, revision].join('/');
+  const loading = result?.query !== query;
+  const data = loading ? undefined : result.data;
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    load(page, role, history, list === 'all', signal)
+      .then((data) => {
+        if (signal.aborted) return;
+        if (!data.items.length && page > 1) {
+          setPage(Math.max(1, data.meta.totalPages));
+          return;
+        }
+        setNow(Date.now());
+        setResult({ query, data });
+      })
+      .catch((e) => {
+        if (!signal.aborted) setResult({ query, error: paymentError(e) });
+      });
+    return () => controller.abort();
+  }, [page, role, history, list, query]);
+  useEffect(() => {
+    if (!data?.items.some((row) => row.verified?.booking.status === 'PENDING')) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [data]);
+
+  return (
+    <Card aria-label={title}>
+      <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <CardTitle>{title}</CardTitle>
+          {history && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Completed, cancelled, and expired bookings
+            </p>
+          )}
+        </div>
+        {data && (
+          <Badge>
+            {data.meta.total} {data.meta.total === 1 ? 'record' : 'records'}
+          </Badge>
+        )}
       </CardHeader>
       <CardContent className="p-0 sm:p-0">
         {loading ? (
@@ -218,17 +291,25 @@ export function BookingPanel({
           </div>
         ) : !data?.items.length ? (
           <p className="p-6 text-sm text-muted-foreground">
-            {paymentsOnly ? 'No payments yet.' : 'No bookings in this view.'}
+            {history
+              ? paymentsOnly
+                ? 'No past payments yet.'
+                : 'No past bookings yet.'
+              : list === 'all'
+                ? 'No payments yet.'
+                : paymentsOnly
+                  ? 'No payments for active bookings.'
+                  : 'No active bookings.'}
           </p>
         ) : (
-          <Table className="max-xl:block [overflow-wrap:anywhere] [&_thead]:max-xl:sr-only [&_tbody]:max-xl:block [&_td]:max-xl:block [&_td]:max-xl:px-0 [&_td]:max-xl:py-1">
+          <Table className="max-xl:block wrap-anywhere xl:table-fixed xl:[&_td:first-child]:pl-6 xl:[&_th:first-child]:pl-6 xl:[&_td:last-child]:pr-6 xl:[&_th:last-child]:pr-6 [&_thead]:max-xl:sr-only [&_tbody]:max-xl:block [&_td]:max-xl:block [&_td]:max-xl:px-0 [&_td]:max-xl:py-1">
             <TableHeader>
               <TableRow>
-                <TableHead>Court and reference</TableHead>
+                <TableHead className="w-[26%]">Court and reference</TableHead>
                 <TableHead>Slot (Dhaka)</TableHead>
                 <TableHead>Payment</TableHead>
-                <TableHead>Booking</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="w-[15%]">Booking</TableHead>
+                {showActions && <TableHead className="text-right">Actions</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -239,6 +320,7 @@ export function BookingPanel({
                 const nextStatus = managementAction(status, payment?.status);
                 const original = 'payment' in booking ? booking.payment : null;
                 const canCancel =
+                  !history &&
                   status === 'PENDING' &&
                   !original?.checkoutId &&
                   payment?.status !== 'PAID' &&
@@ -251,18 +333,21 @@ export function BookingPanel({
                         paymentState(verified, now),
                       )));
                 return (
-                  <TableRow key={id} className="max-xl:grid max-xl:gap-1 max-xl:p-5">
+                  <TableRow
+                    key={id}
+                    className="max-xl:grid max-xl:grid-cols-1 max-xl:gap-x-4 max-xl:gap-y-1 max-xl:p-5 sm:max-xl:grid-cols-2 sm:max-xl:px-6"
+                  >
                     <TableCell>
                       <p className="font-semibold">{slot?.court.name ?? 'Court unavailable'}</p>
                       <p>{slot?.court.area}</p>
-                      <p className="text-xs text-muted-foreground">{id}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{id}</p>
                       {role !== 'player' && 'user' in booking && (
                         <p className="mt-2 text-xs">
                           {booking.user.name} · {booking.user.email}
                         </p>
                       )}
                     </TableCell>
-                    <TableCell className="text-xs">
+                    <TableCell className="text-xs sm:max-xl:text-right">
                       {slot && booking.bookingDate ? (
                         'holdExpiresAt' in booking ? (
                           <>
@@ -285,7 +370,7 @@ export function BookingPanel({
                     <TableCell>
                       {payment ? (
                         <>
-                          <p className="font-semibold">{money(payment)}</p>
+                          <p className="mb-1 font-semibold tabular-nums">{money(payment)}</p>
                           <span className="xl:sr-only">Payment </span>
                           <Badge>{payment.status}</Badge>
                           {payment.paidAt && (
@@ -296,46 +381,48 @@ export function BookingPanel({
                         'No payment record'
                       )}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="sm:max-xl:text-right">
                       <span className="xl:sr-only">Booking </span>
                       <Badge>{status}</Badge>
                     </TableCell>
-                    <TableCell>
-                      <div className="flex flex-wrap gap-2 xl:justify-end">
-                        {role === 'player' ? (
-                          <PlayerAction row={row} now={now} />
-                        ) : (
-                          nextStatus && (
+                    {showActions && (
+                      <TableCell className="max-xl:col-span-full">
+                        <div className="flex flex-wrap gap-2 max-xl:mt-2 xl:justify-end">
+                          {role === 'player' ? (
+                            <PlayerAction row={row} now={now} />
+                          ) : (
+                            nextStatus && (
+                              <Button
+                                size="sm"
+                                onClick={() =>
+                                  confirm({
+                                    id,
+                                    status: nextStatus,
+                                    label:
+                                      nextStatus === 'APPROVED'
+                                        ? 'approve this booking'
+                                        : 'complete this booking',
+                                  })
+                                }
+                              >
+                                {nextStatus === 'APPROVED' ? 'Approve' : 'Complete'}
+                              </Button>
+                            )
+                          )}
+                          {canCancel && (
                             <Button
                               size="sm"
+                              variant="danger"
                               onClick={() =>
-                                confirm({
-                                  id,
-                                  status: nextStatus,
-                                  label:
-                                    nextStatus === 'APPROVED'
-                                      ? 'approve this booking'
-                                      : 'complete this booking',
-                                })
+                                confirm({ id, status: 'CANCELLED', label: 'cancel this booking' })
                               }
                             >
-                              {nextStatus === 'APPROVED' ? 'Approve' : 'Complete'}
+                              Cancel
                             </Button>
-                          )
-                        )}
-                        {canCancel && (
-                          <Button
-                            size="sm"
-                            variant="danger"
-                            onClick={() =>
-                              confirm({ id, status: 'CANCELLED', label: 'cancel this booking' })
-                            }
-                          >
-                            Cancel
-                          </Button>
-                        )}
-                      </div>
-                    </TableCell>
+                          )}
+                        </div>
+                      </TableCell>
+                    )}
                   </TableRow>
                 );
               })}
@@ -351,7 +438,7 @@ export function BookingPanel({
               <Button
                 size="icon"
                 variant="secondary"
-                aria-label="Previous page"
+                aria-label={title + ' previous page'}
                 disabled={page <= 1}
                 onClick={() => setPage(page - 1)}
               >
@@ -360,7 +447,7 @@ export function BookingPanel({
               <Button
                 size="icon"
                 variant="secondary"
-                aria-label="Next page"
+                aria-label={title + ' next page'}
                 disabled={page >= data.meta.totalPages}
                 onClick={() => setPage(page + 1)}
               >
@@ -370,15 +457,6 @@ export function BookingPanel({
           </div>
         )}
       </CardContent>
-      <ConfirmDialog
-        open={!!action}
-        pending={updating}
-        title="Confirm booking action"
-        description={`Are you sure you want to ${action?.label ?? 'continue'}?`}
-        confirmLabel="Continue"
-        onClose={() => confirm(null)}
-        onConfirm={update}
-      />
     </Card>
   );
 }

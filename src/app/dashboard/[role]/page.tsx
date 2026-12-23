@@ -61,7 +61,7 @@ async function DashboardContent({
         <DashboardShell
           eyebrow="Admin workspace"
           title="Booking management"
-          description="Review booking activity and take operational actions."
+          description="Manage active bookings and review past bookings across all courts."
         >
           <BookingPanel role="admin" />
         </DashboardShell>
@@ -71,9 +71,9 @@ async function DashboardContent({
         <DashboardShell
           eyebrow="Admin workspace"
           title="Payment management"
-          description="Review payments for active bookings."
+          description="Review payments for current and past bookings across all courts."
         >
-          <BookingPanel role="admin" />
+          <BookingPanel role="admin" paymentsOnly />
         </DashboardShell>
       );
     return <AdminDashboard />;
@@ -94,7 +94,7 @@ async function DashboardContent({
         <DashboardShell
           eyebrow="Provider workspace"
           title="Bookings"
-          description="Manage bookings made on your courts and turfs."
+          description="Manage active bookings and review past bookings on your courts and turfs."
         >
           <BookingPanel role="provider" />
         </DashboardShell>
@@ -104,9 +104,9 @@ async function DashboardContent({
         <DashboardShell
           eyebrow="Provider workspace"
           title="Payments"
-          description="Review payments for active court bookings."
+          description="Review payments for current and past bookings on your courts and turfs."
         >
-          <BookingPanel role="provider" />
+          <BookingPanel role="provider" paymentsOnly />
         </DashboardShell>
       );
     return <ProviderDashboard />;
@@ -116,7 +116,7 @@ async function DashboardContent({
       <DashboardShell
         eyebrow="Player workspace"
         title="Your bookings"
-        description="Manage upcoming court bookings."
+        description="Manage active reservations and review your past bookings."
       >
         <BookingPanel key="bookings" role="player" />
       </DashboardShell>
@@ -136,7 +136,7 @@ async function DashboardContent({
       <DashboardShell
         eyebrow="Player workspace"
         title="Payments"
-        description="Review payment status for your bookings."
+        description="Review payments for your current and past bookings."
       >
         <BookingPanel key="paymentsOnly" role="player" paymentsOnly />
       </DashboardShell>

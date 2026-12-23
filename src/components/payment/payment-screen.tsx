@@ -2,11 +2,19 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { CircleCheck, Clock3, CircleAlert, LoaderCircle } from 'lucide-react';
-import { Brand } from '@/components/landing/brand';
+import {
+  ArrowLeft,
+  CalendarDays,
+  MapPin,
+  CircleCheck,
+  Clock3,
+  CircleAlert,
+  LoaderCircle,
+} from 'lucide-react';
+import { Navbar } from '@/components/landing/navbar';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { authClient } from '@/lib/auth-client';
 import { getPublicCourt } from '@/lib/public-courts';
 import { dateTime, getBookings, money, type Booking } from '@/lib/payments';
@@ -41,16 +49,9 @@ export function PaymentScreen({ id, checkout = false }: { id?: string; checkout?
   const { data: session, isPending } = authClient.useSession();
   const valid = id && /^[a-zA-Z0-9_-]{1,128}$/.test(id);
   return (
-    <main className="payment-surface min-h-screen bg-court-wash px-4 py-6 text-foreground wrap-anywhere sm:py-10">
-      <div className="mx-auto max-w-4xl">
-        <header className="mb-8 flex flex-wrap items-center justify-between gap-3">
-          <Link href="/">
-            <Brand className="w-32 dark:rounded-sm dark:bg-primary dark:p-1.5" />
-          </Link>
-          <Link className={buttonVariants({ size: 'sm', variant: 'secondary' })} href={bookings}>
-            My bookings
-          </Link>
-        </header>
+    <>
+      <Navbar />
+      <main className="mx-auto w-[calc(100%-32px)] max-w-290 wrap-anywhere py-8 sm:w-[calc(100%-48px)] sm:py-12">
         {!valid ? (
           <Notice title={id ? 'Invalid booking reference' : 'Payment confirmation pending'}>
             Open your payment history to check the booking before making another payment.
@@ -58,32 +59,47 @@ export function PaymentScreen({ id, checkout = false }: { id?: string; checkout?
         ) : isPending ? (
           <Verifying />
         ) : !session ? (
-          <Notice title="Sign in to check your payment">
-            <Link href="/login" className="underline">
-              Sign in
-            </Link>{' '}
-            and open your payments.
+          <Notice title="Sign in to check your payment" login>
+            Use the account you booked with to see your payment status.
           </Notice>
         ) : session.user.role !== 'player' && session.user.role !== 'user' ? (
-          <Notice title="Player account required">
+          <Notice title="Player account required" dashboard>
             Sign in with the account used for this booking.
           </Notice>
         ) : (
           <PaymentDetails key={session.user.id + ':' + id} id={id} checkout={checkout} />
         )}
-      </div>
-    </main>
+      </main>
+    </>
   );
 }
-function Notice({ title, children }: { title: string; children: React.ReactNode }) {
+function Notice({
+  title,
+  children,
+  login,
+  dashboard,
+}: {
+  title: string;
+  children: React.ReactNode;
+  login?: boolean;
+  dashboard?: boolean;
+}) {
   return (
     <Card className="mx-auto max-w-lg bg-card">
-      <CardContent className="grid gap-4">
-        <h1 className="text-2xl font-bold">{title}</h1>
-        <div>{children}</div>
-        <Link href={history} className={buttonVariants({ variant: 'secondary' })}>
-          Payment history
+      <CardContent className="grid grid-cols-1 justify-items-center gap-4 text-center sm:p-8">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
+        <div className="max-w-sm text-sm leading-6 text-muted-foreground">{children}</div>
+        <Link
+          href={login ? '/login' : dashboard ? '/dashboard/player' : history}
+          className={buttonVariants({ className: 'mt-2 w-full sm:w-auto' })}
+        >
+          {login ? 'Sign in' : dashboard ? 'Return to dashboard' : 'Payment history'}
         </Link>
+        {!login && !dashboard && (
+          <Link className="text-sm font-semibold hover:underline" href={bookings}>
+            My bookings
+          </Link>
+        )}
       </CardContent>
     </Card>
   );
@@ -177,151 +193,212 @@ function PaymentDetails({ id, checkout }: { id: string; checkout: boolean }) {
     .join(':');
   const archived = ['CANCELLED', 'EXPIRED', 'COMPLETED'].includes(payment.booking.status);
   return (
-    <div
-      className={showForm ? 'grid items-start gap-5 md:grid-cols-[.9fr_1.1fr]' : 'mx-auto max-w-lg'}
-    >
-      <Card className="min-w-0 bg-card">
-        <CardContent className="grid grid-cols-1 gap-4 text-sm">
-          <div className="flex items-center gap-3">
-            <Icon className="shrink-0 text-brand" aria-hidden />
-            <h1 className="text-2xl font-bold tracking-tight" aria-live="polite">
-              {showForm && state === 'ready' ? 'Checkout' : titles[state]}
-            </h1>
-          </div>
-          {state === 'paid' && status === 'PAID' && (
-            <p>Payment received. Your booking is awaiting provider approval.</p>
+    <>
+      {showForm && (
+        <div className="mb-6">
+          <Link
+            href={bookings}
+            className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft size={15} aria-hidden />
+            My bookings
+          </Link>
+          <h1 className="mt-4 text-3xl font-bold tracking-[-.06em] sm:text-4xl">Checkout</h1>
+        </div>
+      )}
+      <div
+        className={showForm ? 'grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6' : 'mx-auto max-w-xl'}
+      >
+        <Card className="min-w-0 bg-card">
+          {showForm && (
+            <CardHeader>
+              <CardTitle>Booking summary</CardTitle>
+            </CardHeader>
           )}
-          {state === 'review' && (
-            <p role="alert">
-              Your payment needs manual verification. Please do not pay again.{' '}
-              <Link className="underline" href="/contact">
-                Contact support
-              </Link>
-            </p>
-          )}
-          {pending && (
-            <p>
-              We’re waiting for confirmation. If you already paid, check again before taking any
-              other action.
-            </p>
-          )}
-          {state === 'failed' && (
-            <p>The last payment attempt failed. You can retry while the reservation is active.</p>
-          )}
-          {state === 'closed' && <p>This reservation is no longer available for payment.</p>}
-          {state === 'unsupported' && (
-            <p>Online checkout requires a booking of at least BDT 10 in Bangladeshi taka.</p>
-          )}
-          {status === 'PENDING' && (payable || (pending && seconds > 0 && !unavailable)) && (
-            <div className="rounded-md bg-accent p-3 text-accent-foreground">
-              <p className="font-semibold tabular-nums">
-                Reservation expires in <span role="timer">{remaining}</span>
+          <CardContent className="grid grid-cols-1 gap-4 text-sm">
+            {!showForm && (
+              <div className="flex items-center gap-3">
+                <Icon className="shrink-0 text-brand" aria-hidden />
+                <h1 className="text-2xl font-bold tracking-tight" aria-live="polite">
+                  {titles[state]}
+                </h1>
+              </div>
+            )}
+            {showForm && state !== 'ready' && (
+              <p role="status" className="font-semibold">
+                {titles[state]}
               </p>
-              {seconds <= 120 && <p className="font-bold">Two minutes or less remaining.</p>}
-              <p className="text-xs">{dateTime(payment.booking.holdExpiresAt)} · Dhaka</p>
-            </div>
-          )}
-          {pending && (!seconds || unavailable) && (
-            <p>The slot is no longer payable. Check the transaction before booking again.</p>
-          )}
-          {image && (
-            <Image
-              src={image}
-              width={640}
-              height={320}
-              alt=""
-              className="aspect-2/1 w-full rounded-md object-cover"
-            />
-          )}
-          {slot && booking.bookingDate && (
-            <div>
-              <h2 className="text-lg font-bold">{slot.court.name}</h2>
-              <p className="mb-2 text-muted-foreground">
-                {slot.court.address} · {slot.court.area}
+            )}
+            {state === 'paid' && status === 'PAID' && (
+              <p>Payment received. Your booking is awaiting provider approval.</p>
+            )}
+            {state === 'review' && (
+              <p role="alert">
+                Your payment needs manual verification. Please do not pay again.{' '}
+                <Link className="underline" href="/contact">
+                  Contact support
+                </Link>
               </p>
+            )}
+            {pending && (
               <p>
-                {dateTime(slot.startsAt)} – {dateTime(slot.endsAt)} (Dhaka)
+                We’re waiting for confirmation. If you already paid, check again before taking any
+                other action.
               </p>
-              <p>{(Date.parse(slot.endsAt) - Date.parse(slot.startsAt)) / 60000} minutes</p>
-              <p className="mt-3 font-semibold">{booking.user.name}</p>
-              <p>{booking.user.email}</p>
-            </div>
-          )}
-          {failed && (
-            <Button variant="secondary" onClick={retry}>
-              Reload booking details
-            </Button>
-          )}
-          <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-t pt-4 [&_dd]:text-right">
-            <dt>Reference</dt>
-            <dd>{id}</dd>
-            <dt>Booking</dt>
-            <dd>
-              <Badge>{status}</Badge>
-            </dd>
-            <dt>Payment</dt>
-            <dd>
-              <Badge>{payment.status}</Badge>
-            </dd>
-            {payment.paidAt && (
+            )}
+            {state === 'failed' && (
+              <p>The last payment attempt failed. You can retry while the reservation is active.</p>
+            )}
+            {state === 'closed' && <p>This reservation is no longer available for payment.</p>}
+            {state === 'unsupported' && (
+              <p>Online checkout requires a booking of at least BDT 10 in Bangladeshi taka.</p>
+            )}
+            {status === 'PENDING' && (payable || (pending && seconds > 0 && !unavailable)) && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-accent px-4 py-3 text-accent-foreground">
+                <div>
+                  <p className="font-semibold">Reservation expires in</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {dateTime(payment.booking.holdExpiresAt)} · Dhaka
+                  </p>
+                </div>
+                <span role="timer" className="text-xl font-bold tabular-nums">
+                  {remaining}
+                </span>
+                {seconds <= 120 && (
+                  <p className="w-full text-xs font-semibold text-red-700">
+                    Two minutes or less remaining.
+                  </p>
+                )}
+              </div>
+            )}
+            {pending && (!seconds || unavailable) && (
+              <p>The slot is no longer payable. Check the transaction before booking again.</p>
+            )}
+            {slot && booking.bookingDate && (
               <>
-                <dt>Paid on</dt>
-                <dd>{dateTime(payment.paidAt)}</dd>
+                <div className="flex items-center gap-3">
+                  {image && (
+                    <Image
+                      src={image}
+                      width={160}
+                      height={160}
+                      alt=""
+                      className="size-16 shrink-0 rounded-md object-cover sm:size-20"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <h2 className="text-lg font-bold tracking-tight">{slot.court.name}</h2>
+                    <p className="mt-1 flex gap-1.5 text-muted-foreground">
+                      <MapPin aria-hidden size={15} className="mt-0.5 shrink-0" />
+                      {slot.court.address} · {slot.court.area}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex gap-2 border-t pt-4">
+                  <CalendarDays aria-hidden size={17} className="mt-0.5 shrink-0 text-brand" />
+                  <div>
+                    <p className="font-semibold">
+                      {dateTime(slot.startsAt)} –{' '}
+                      {new Date(slot.endsAt).toLocaleTimeString('en-BD', {
+                        timeZone: 'Asia/Dhaka',
+                        timeStyle: 'short',
+                      })}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {(Date.parse(slot.endsAt) - Date.parse(slot.startsAt)) / 60000} minutes ·
+                      Dhaka time
+                    </p>
+                  </div>
+                </div>
+                <div>
+                  <p className="font-semibold">{booking.user.name}</p>
+                  <p className="text-muted-foreground">{booking.user.email}</p>
+                </div>
               </>
             )}
-            <dt>Court booking</dt>
-            <dd className="text-lg font-bold">{money(payment)}</dd>
-          </dl>
-          {error && <p role="alert">{error}</p>}
-          {(pending || error) && (
-            <Button disabled={submitting} loading={busy} onClick={() => check(pending)}>
-              Check again
-            </Button>
-          )}
-          {!checkout && payable && slot && !busy && !error && (
-            <Link className={buttonVariants()} href={'/checkout/' + encodeURIComponent(id)}>
-              {state === 'failed'
-                ? 'Retry payment'
-                : state === 'ready'
-                  ? 'Pay now'
-                  : 'Resume checkout'}
-            </Link>
-          )}
-          {state === 'closed' && (
-            <Link className={buttonVariants()} href="/courts">
-              Choose another slot
-            </Link>
-          )}
-          {!showForm && (
-            <Link
-              className={buttonVariants({ variant: 'secondary' })}
-              href={archived ? '/dashboard/player?view=history' : bookings}
-            >
-              {state === 'paid' ? 'View booking' : 'Return to bookings'}
-            </Link>
-          )}
-          <Link className="text-center font-semibold underline" href="/dashboard/player">
-            Return to dashboard
-          </Link>
-        </CardContent>
-      </Card>
-      {showForm &&
-        (slot && booking.bookingDate ? (
-          <Billing
-            payment={payment}
-            onSubmitting={setSubmitting}
-            startsAt={slot.startsAt}
-            resume={state === 'resume'}
-            disabled={busy || !!error}
-            check={check}
-          />
-        ) : (
-          <p role="status">
-            {failed || booking
-              ? 'Booking details unavailable. Check your bookings before paying.'
-              : 'Loading booking details…'}
-          </p>
-        ))}
-    </div>
+            {failed && (
+              <Button variant="secondary" onClick={retry}>
+                Reload booking details
+              </Button>
+            )}
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 border-t pt-4 [&_dt]:text-muted-foreground [&_dd]:text-right">
+              <dt>Reference</dt>
+              <dd className="text-xs">{id}</dd>
+              <dt>Booking</dt>
+              <dd>
+                <Badge>{status}</Badge>
+              </dd>
+              <dt>Payment</dt>
+              <dd>
+                <Badge>{payment.status}</Badge>
+              </dd>
+              {payment.paidAt && (
+                <>
+                  <dt>Paid on</dt>
+                  <dd>{dateTime(payment.paidAt)}</dd>
+                </>
+              )}
+              <dt>Court booking</dt>
+              <dd className="text-lg font-bold">{money(payment)}</dd>
+            </dl>
+            {error && <p role="alert">{error}</p>}
+            {(pending || error) && (
+              <Button disabled={submitting} loading={busy} onClick={() => check(pending)}>
+                Check again
+              </Button>
+            )}
+            {!checkout && payable && slot && !busy && !error && (
+              <Link className={buttonVariants()} href={'/checkout/' + encodeURIComponent(id)}>
+                {state === 'failed'
+                  ? 'Retry payment'
+                  : state === 'ready'
+                    ? 'Pay now'
+                    : 'Resume checkout'}
+              </Link>
+            )}
+            {state === 'closed' && (
+              <Link className={buttonVariants()} href="/courts">
+                Choose another slot
+              </Link>
+            )}
+            {!showForm && (
+              <Link
+                className={buttonVariants({ variant: 'secondary' })}
+                href={archived ? '/dashboard/player?view=history' : bookings}
+              >
+                {state === 'paid' ? 'View booking' : 'Return to bookings'}
+              </Link>
+            )}
+            {!showForm && (
+              <Link className="text-center font-semibold hover:underline" href="/dashboard/player">
+                Return to dashboard
+              </Link>
+            )}
+          </CardContent>
+        </Card>
+        {showForm &&
+          (slot && booking.bookingDate ? (
+            <Billing
+              payment={payment}
+              onSubmitting={setSubmitting}
+              startsAt={slot.startsAt}
+              resume={state === 'resume'}
+              disabled={busy || !!error}
+              check={check}
+            />
+          ) : (
+            <Card className="bg-card">
+              <CardHeader>
+                <CardTitle>Billing information</CardTitle>
+              </CardHeader>
+              <CardContent role="status" className="text-sm text-muted-foreground">
+                {failed || booking
+                  ? 'Booking details unavailable. Check your bookings before paying.'
+                  : 'Loading booking details…'}
+              </CardContent>
+            </Card>
+          ))}
+      </div>
+    </>
   );
 }

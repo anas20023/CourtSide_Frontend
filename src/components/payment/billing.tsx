@@ -151,13 +151,13 @@ export function Billing({
     }
   }
   return (
-    <Card className="min-w-0 bg-card">
+    <Card className="flex min-w-0 flex-col bg-card">
       <CardHeader>
         <CardTitle>Billing information</CardTitle>
       </CardHeader>
-      <CardContent>
-        <form onSubmit={submit} noValidate>
-          <div className="grid gap-5 sm:grid-cols-2">
+      <CardContent className="flex flex-1 flex-col">
+        <form className="flex flex-1 flex-col" onSubmit={submit} noValidate>
+          <div className="grid grid-cols-1 gap-4 pb-6 sm:grid-cols-2">
             {fields.map(({ name, label, autoComplete, message }, index) => (
               <div key={name} className={index < 2 ? 'sm:col-span-2' : ''}>
                 <Label htmlFor={name}>{label}</Label>
@@ -175,20 +175,16 @@ export function Billing({
                   onChange={() => setInvalid((current) => current.filter((key) => key !== name))}
                 />
                 {invalid.includes(name) && (
-                  <p
-                    id={name + '-error'}
-                    role="alert"
-                    className="mt-1 text-sm text-red-700 dark:text-red-300"
-                  >
+                  <p id={name + '-error'} role="alert" className="mt-1 text-sm text-red-700">
                     {message}
                   </p>
                 )}
               </div>
             ))}
           </div>
-          <p className="mt-6 flex flex-wrap justify-between gap-2 border-t pt-5 font-bold">
+          <p className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t pt-5 font-bold">
             <span>Total payable · {payment.currency}</span>
-            {money(payment)}
+            <span className="text-xl tabular-nums">{money(payment)}</span>
           </p>
           <p className="my-4 text-sm text-muted-foreground">
             {resume
