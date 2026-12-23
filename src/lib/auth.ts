@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { nextCookies } from "better-auth/next-js";
 import { prisma } from "@/lib/prisma";
 
 export const auth = betterAuth({
@@ -20,13 +21,16 @@ export const auth = betterAuth({
         enabled: true,
     },
     trustedOrigins: [
-        process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+        process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
     ],
     rateLimit: {
         enabled: true,
         customRules: {
-            "/sign-in/email": { window: 60, max: 5 },
-            "/sign-up/email": { window: 60, max: 3 },
+            "/api/auth/sign-in/email": { window: 60, max: 5 },
+            "/api/auth/sign-up/email": { window: 60, max: 3 },
         },
     },
+    plugins: [nextCookies()],
 });
+
+export type Session = typeof auth.$Infer.Session;
