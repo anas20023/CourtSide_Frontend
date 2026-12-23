@@ -57,13 +57,7 @@ export function ProviderCourtManager() {
     setUploading(true);
     try {
       const uploaded = await Promise.all(
-        files.map((file) =>
-          uploadToImageKit(
-            file,
-            '/courtside/courts',
-            `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1'}/media/imagekit-auth`,
-          ),
-        ),
+        files.map((file) => uploadToImageKit(file, '/courtside/courts')),
       );
       setImages(uploaded);
     } catch (error) {

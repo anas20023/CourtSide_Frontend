@@ -133,12 +133,7 @@ export function AddCourtModal({
         }
         let image = uploaded.current.get(file);
         if (!image) {
-          image = await uploadToImageKit(
-            file,
-            '/courtside/courts',
-            (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1') +
-              '/media/imagekit-auth',
-          );
+          image = await uploadToImageKit(file, '/courtside/courts');
           uploaded.current.set(file, image);
         }
         images.push(image);
