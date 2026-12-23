@@ -32,10 +32,12 @@ export function ErrorPage({
   kind,
   retry,
   register = false,
+  authQuery = '',
 }: {
   kind: keyof typeof messages;
   retry?: () => void;
   register?: boolean;
+  authQuery?: string;
 }) {
   const [pending, start] = useTransition();
   const [label, title, copy] = messages[kind];
@@ -60,7 +62,11 @@ export function ErrorPage({
             ) : (
               <Link
                 className={buttonVariants()}
-                href={kind === 'google' ? (register ? '/register' : '/login') : '/courts'}
+                href={
+                  kind === 'google'
+                    ? (register ? '/register' : '/login') + (authQuery ? '?' + authQuery : '')
+                    : '/courts'
+                }
               >
                 {kind === 'google' ? (register ? 'Create account' : 'Sign in') : 'Browse courts'}
               </Link>

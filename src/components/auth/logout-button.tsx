@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { authClient } from '@/lib/auth-client';
 
@@ -11,16 +10,13 @@ export function LogoutButton({
   className,
   icononly,
 }: Readonly<{ className?: string; icononly?: boolean }>) {
-  const router = useRouter();
-
   async function handleLogout() {
     const { error } = await authClient.signOut();
     if (error) {
       toast.error('Unable to log out. Please try again.');
       return;
     }
-    router.replace('/login');
-    router.refresh();
+    window.location.replace('/login');
   }
 
   return (

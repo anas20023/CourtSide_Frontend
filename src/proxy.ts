@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { authDestination } from '@/lib/auth-destination';
 import { auth } from '@/lib/auth';
 
 const securedPrefixes = ['/dashboard', '/profile', '/bookings', '/settings', '/account'];
@@ -20,35 +21,32 @@ export async function proxy(request: NextRequest) {
 
   if (!isSecuredRoute && !isAuthRoute) return NextResponse.next();
 
-  let session;
-  try {
-    session = await auth.api.getSession({ headers: request.headers });
-  } catch {
-    if (isSecuredRoute) {
-      const loginUrl = new URL('/login', request.url);
-      loginUrl.searchParams.set('callbackURL', pathname);
-      return NextResponse.redirect(loginUrl);
-    }
-    return NextResponse.next();
-  }
-
-  const dashboardPath = `/dashboard/${dashboardForRole(session?.user?.role)}`;
-
-  if (!session?.user && isSecuredRoute) {
+  const session = await auth.api.getSession({ headers: request.headers }).catch(() => null);
+  if (!session?.user) {
+    if (!isSecuredRoute) return NextResponse.next();
     const loginUrl = new URL('/login', request.url);
-    loginUrl.searchParams.set('callbackURL', pathname);
+    const view = request.nextUrl.searchParams.get('view');
+    loginUrl.searchParams.set(
+      'callbackURL',
+      pathname + (view && /^[a-z]+$/.test(view) ? '?view=' + view : ''),
+    );
     return NextResponse.redirect(loginUrl);
   }
 
-  if (session?.user && isAuthRoute) {
-    return NextResponse.redirect(new URL(dashboardPath, request.url));
-  }
+  const role = dashboardForRole(session.user.role);
+  const dashboardPath = '/dashboard/' + role;
+  if (pathname === dashboardPath) return NextResponse.next();
 
-  if (session?.user && isSecuredRoute && pathname !== dashboardPath) {
-    return NextResponse.redirect(new URL(dashboardPath, request.url));
+  const target = new URL(dashboardPath, request.url);
+  if (isAuthRoute || pathname === '/dashboard') {
+    const { destination, query } = authDestination(request.nextUrl.searchParams);
+    if (destination?.startsWith(dashboardPath + '?')) {
+      target.search = new URL(destination, request.url).search;
+    } else if (role === 'player' && destination?.startsWith('/courts/')) {
+      target.search = query;
+    }
   }
-
-  return NextResponse.next();
+  return NextResponse.redirect(target);
 }
 
 export const config = {

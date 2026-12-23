@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { authDestination } from '@/lib/auth-destination';
 import { ArrowUpRight, CalendarDays, MapPin } from 'lucide-react';
 import { DashboardShell, DashboardStat } from './dashboard-shell';
 import { getBookings } from '@/lib/payments';
@@ -65,6 +67,8 @@ type PlayerOverview = {
 };
 
 export function PlayerDashboard() {
+  const { destination } = authDestination(useSearchParams());
+  const selectedCourt = destination?.startsWith('/courts/') ? destination : null;
   const [count, setCount] = useState<number>();
   const loadCount = useCallback(() => {
     getBookings(1, false, undefined, 1)
@@ -124,9 +128,9 @@ export function PlayerDashboard() {
           </p>
           <Link
             className="mt-7 inline-flex h-11 items-center rounded-full bg-lime px-5 text-sm font-bold text-foreground"
-            href="/courts"
+            href={selectedCourt ?? '/courts'}
           >
-            Browse courts
+            {selectedCourt ? 'Resume booking' : 'Browse courts'}
           </Link>
         </article>
       </section>
