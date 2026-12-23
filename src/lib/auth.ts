@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { prisma } from "@/lib/prisma";
+import { jwt } from "better-auth/plugins";
 
 export const auth = betterAuth({
     secret: process.env.BETTER_AUTH_SECRET,
@@ -30,7 +31,7 @@ export const auth = betterAuth({
             "/api/auth/sign-up/email": { window: 60, max: 3 },
         },
     },
-    plugins: [nextCookies()],
+    plugins: [jwt(),nextCookies()],
 });
 
 export type Session = typeof auth.$Infer.Session;
