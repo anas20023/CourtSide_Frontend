@@ -20,7 +20,7 @@ export function Footer() {
               Ready to play?
             </p>
             <h2 className="mt-3 max-w-150 text-[clamp(2.4rem,5vw,3.75rem)] font-bold leading-[.98] tracking-[-.07em]">
-              Make your next game easier to book.
+              Book your next game with less effort.
             </h2>
           </div>
           <Link

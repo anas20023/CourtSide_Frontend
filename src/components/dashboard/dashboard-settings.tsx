@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { uploadToImageKit } from '@/lib/imagekit';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type ProfileUser = { name: string; email: string; image?: string | null } | undefined;
 
@@ -273,9 +274,7 @@ export function DashboardSettings() {
           </div>
           <div className="mt-6 grid gap-3">
             {sessions.length === 0 ? (
-              <p className="rounded-lg bg-court-wash p-4 text-sm text-muted-foreground">
-                Loading active sessions…
-              </p>
+              <div className="grid gap-3"><Skeleton className="h-20 w-full" /><Skeleton className="h-20 w-full" /></div>
             ) : (
               sessions.map((item) => (
                 <div

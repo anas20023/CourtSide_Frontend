@@ -12,7 +12,7 @@ const steps = [
   {
     icon: CalendarCheck,
     title: 'Choose a time',
-    body: 'Pick a clear slot and keep the booking details together in one place.',
+    body: 'Choose a slot and keep the booking details together.',
   },
   {
     icon: UsersRound,

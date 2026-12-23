@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { usePathname, useSearchParams } from 'next/navigation';
 import {
   Bell,
   CalendarDays,
@@ -32,9 +33,12 @@ export function DashboardLayout({ children }: Readonly<{ children: React.ReactNo
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const { data: session } = authClient.useSession();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const user = session?.user;
   const role = rolePath(user?.role);
   const initials = user?.name?.trim().slice(0, 2).toUpperCase() || 'US';
+  const currentView = searchParams.get('view');
   const navItems =
     role === 'admin'
       ? [
@@ -65,8 +69,7 @@ export function DashboardLayout({ children }: Readonly<{ children: React.ReactNo
               href: `/dashboard/${role}`,
               icon: LayoutDashboard,
             },
-            { label: 'Courts', href: '/courts', icon: Store },
-            { label: 'Provider Inventory', href: `/dashboard/${role}?view=inventory`, icon: Store },
+            { label: 'My Courts', href: `/dashboard/${role}?view=inventory`, icon: Store },
             {
               label: 'Bookings',
               href: `/dashboard/${role}?view=bookings`,
@@ -92,6 +95,7 @@ export function DashboardLayout({ children }: Readonly<{ children: React.ReactNo
               icon: CalendarDays,
             },
             { label: 'Booking History', href: `/dashboard/${role}?view=history`, icon: History },
+            { label: 'Payments', href: `/dashboard/${role}?view=payments`, icon: CreditCard },
             {
               label: 'Settings',
               href: `/dashboard/${role}?view=settings`,
@@ -144,8 +148,12 @@ export function DashboardLayout({ children }: Readonly<{ children: React.ReactNo
           </p>
           <nav className="grid gap-1" aria-label="Dashboard navigation">
             {navItems.map(({ label, href, icon: Icon }) => (
+              (() => {
+                const hrefView = href.includes('?view=') ? new URLSearchParams(href.split('?')[1]).get('view') : null;
+                const active = hrefView ? currentView === hrefView : !currentView && pathname === href;
+                return (
               <Link
-                className={`${collapsed ? 'lg:justify-center lg:px-0' : ''} flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold text-muted-foreground transition hover:bg-secondary hover:text-foreground`}
+                className={`${collapsed ? 'lg:justify-center lg:px-0' : ''} ${active ? 'bg-secondary text-foreground' : 'text-muted-foreground'} flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition hover:bg-secondary hover:text-foreground`}
                 href={href}
                 key={label}
                 onClick={() => setMobileOpen(false)}
@@ -153,6 +161,8 @@ export function DashboardLayout({ children }: Readonly<{ children: React.ReactNo
                 <Icon size={17} />
                 <span className={collapsed ? 'lg:hidden' : ''}>{label}</span>
               </Link>
+                );
+              })()
             ))}
           </nav>
         </div>

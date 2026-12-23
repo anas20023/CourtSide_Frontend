@@ -21,7 +21,7 @@ export function ClubsSection() {
             <span className="text-court-heading-muted">Run a calmer club.</span>
           </h2>
           <p className="mb-8 max-w-82.5 text-[15px] leading-relaxed text-court-light-copy">
-            Give your players a modern way to book while your team gets one clear view of the day.
+              Give players a simple booking flow and your team a daily schedule.
           </p>
           <Button
             variant="secondary"

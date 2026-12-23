@@ -21,7 +21,7 @@ import {
 } from 'recharts';
 import toast from 'react-hot-toast';
 import { useSearchParams } from 'next/navigation';
-import { AdminUsersPanel } from './admin-users-panel';
+import { Skeleton } from '@/components/ui/skeleton';
 type Application = {
   id: string;
   location: string;
@@ -53,8 +53,8 @@ export function AdminDashboardLegacy() {
   return (
     <DashboardShell
       eyebrow="Admin workspace"
-      title="A clear view of CourtSide."
-      description="Monitor accounts, providers, and the booking network from one place."
+      title="Admin overview"
+      description="Review provider applications and platform activity."
     >
       <div className="grid gap-3 sm:grid-cols-3">
         <DashboardStat label="Players" value="—" note="Account directory" />
@@ -123,9 +123,9 @@ export function AdminDashboardLegacy() {
         </article>
         <article className="rounded-xl bg-primary p-6 text-primary-foreground sm:p-7">
           <Activity className="text-lime" size={21} />
-          <h2 className="mt-6 text-xl font-bold">Platform health</h2>
+          <h2 className="mt-6 text-xl font-bold">Platform status</h2>
           <div className="mt-5 flex items-center gap-2 text-sm font-semibold">
-            <ShieldCheck className="text-lime" size={17} /> Systems ready
+            <ShieldCheck className="text-lime" size={17} /> No service issues reported
           </div>
           <p className="mt-3 text-sm leading-6 text-primary-foreground/70">
             Review activity and keep the booking experience reliable for every player.
@@ -207,10 +207,9 @@ export function AdminDashboard() {
   return (
     <DashboardShell
       eyebrow="Admin workspace"
-      title="A clear view of CourtSide."
-      description="Review the queue, watch the network, and keep provider decisions moving."
+      title="Admin overview"
+      description="Review provider applications and platform activity."
     >
-      <p className="mt-5 text-right text-xs text-muted-foreground">Live platform data</p>
       {view === 'overview' ? (
         <section className="mt-5 grid gap-4 lg:grid-cols-[1.25fr_.75fr]">
           <div className="grid gap-4 sm:grid-cols-3">
@@ -289,7 +288,7 @@ export function AdminDashboard() {
             </p>
           </div>
           {loading ? (
-            <p className="p-6 text-sm text-muted-foreground">Loading applications…</p>
+            <div className="grid gap-3 p-6"><Skeleton className="h-16 w-full" /><Skeleton className="h-16 w-full" /><Skeleton className="h-16 w-full" /></div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-190 text-left text-sm">
@@ -401,7 +400,6 @@ export function AdminDashboard() {
           )}
         </section>
       )}
-      {view === 'overview' && <AdminUsersPanel />}
       <Modal
         open={Boolean(selected && modal)}
         title={modal === 'reject' ? 'Reject application' : 'Approve application'}

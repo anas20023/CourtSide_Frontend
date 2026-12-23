@@ -42,3 +42,15 @@
     html { @apply font-sans scroll-smooth; }
     body { @apply min-w-[320px] bg-background text-foreground; }
 }
+
+@layer components {
+    /* Row action menus must escape horizontally scrollable table wrappers. */
+    td:has(> div > button[aria-label^='Actions for']) > div > div {
+        position: fixed !important;
+        top: auto !important;
+        right: 1rem !important;
+        bottom: 1rem !important;
+        z-index: 60;
+        width: min(14rem, calc(100vw - 2rem));
+    }
+}

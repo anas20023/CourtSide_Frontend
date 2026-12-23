@@ -5,10 +5,11 @@ import { PlayerDashboard } from '@/components/dashboard/player-dashboard';
 import { ProviderDashboard } from '@/components/dashboard/provider-dashboard';
 import { DashboardSettings } from '@/components/dashboard/dashboard-settings';
 import { DashboardShell } from '@/components/dashboard/dashboard-shell';
-import { AdminUsersPanel } from '@/components/dashboard/admin-users-panel';
+import { AdminUserManagement } from '@/components/dashboard/admin-user-management';
 import { AdminCourtsPanel } from '@/components/dashboard/admin-courts-panel';
 import { BookingPanel } from '@/components/dashboard/booking-panel';
-import { ProviderCourtManager } from '@/components/dashboard/provider-court-manager';
+import { ProviderInventoryPanel } from '@/components/dashboard/provider-inventory-panel';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const roles = new Set(['player', 'provider', 'admin']);
 
@@ -36,7 +37,7 @@ async function DashboardContent({
   }
   if (role === 'admin') {
     if (view === 'users')
-      return <DashboardShell eyebrow="Admin workspace" title="User management" description="Manage platform accounts with Better Auth."><AdminUsersPanel /></DashboardShell>;
+      return <DashboardShell eyebrow="Admin workspace" title="User management" description="Manage platform accounts with Better Auth."><AdminUserManagement /></DashboardShell>;
     if (view === 'courts')
       return <DashboardShell eyebrow="Admin workspace" title="Court management" description="Review and publish the platform inventory."><AdminCourtsPanel /></DashboardShell>;
     if (view === 'bookings')
@@ -47,7 +48,7 @@ async function DashboardContent({
   }
   if (role === 'provider') {
     if (view === 'inventory')
-      return <DashboardShell eyebrow="Provider workspace" title="Provider inventory" description="Publish courts and turfs, manage images, prices, and available slots."><ProviderCourtManager /></DashboardShell>;
+      return <DashboardShell eyebrow="Provider workspace" title="Provider inventory" description="Publish courts and turfs, manage images, prices, and available slots."><ProviderInventoryPanel /></DashboardShell>;
     if (view === 'bookings')
       return <DashboardShell eyebrow="Provider workspace" title="Bookings" description="Manage bookings made on your courts and turfs."><BookingPanel role="provider" /></DashboardShell>;
     if (view === 'payments')
@@ -55,9 +56,11 @@ async function DashboardContent({
     return <ProviderDashboard />;
   }
   if (view === 'bookings')
-    return <DashboardShell eyebrow="Player workspace" title="Your bookings" description="Manage upcoming court bookings in one place."><BookingPanel role="player" /></DashboardShell>;
+    return <DashboardShell eyebrow="Player workspace" title="Your bookings" description="Manage upcoming court bookings."><BookingPanel role="player" /></DashboardShell>;
   if (view === 'history')
     return <DashboardShell eyebrow="Player workspace" title="Booking history" description="Review completed, cancelled, and expired bookings."><BookingPanel role="player" history /></DashboardShell>;
+  if (view === 'payments')
+    return <DashboardShell eyebrow="Player workspace" title="Payments" description="Review payment status for your bookings."><BookingPanel role="player" paymentsOnly /></DashboardShell>;
   return <PlayerDashboard />;
 }
 
@@ -71,9 +74,7 @@ export default function DashboardPage({
   return (
     <Suspense
       fallback={
-        <main className="mx-auto max-w-290 px-4 py-24 text-sm text-muted-foreground">
-          Loading dashboard…
-        </main>
+        <main className="mx-auto grid max-w-290 gap-4 px-4 py-24"><Skeleton className="h-12 w-56" /><Skeleton className="h-28 w-full" /><Skeleton className="h-64 w-full" /></main>
       }
     >
       <DashboardContent params={params} searchParams={searchParams} />

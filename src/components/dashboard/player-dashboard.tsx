@@ -11,8 +11,8 @@ export function PlayerDashboardLegacy() {
   return (
     <DashboardShell
       eyebrow="Player workspace"
-      title="Ready when you are."
-      description="Your bookings, next games, and court plans in one place."
+      title="Player overview"
+      description="Find a court and manage your bookings."
     >
       <div className="grid gap-3 sm:grid-cols-3">
         <DashboardStat label="Upcoming games" value="—" note="Book your first court" />
@@ -72,8 +72,8 @@ export function PlayerDashboard() {
   return (
     <DashboardShell
       eyebrow="Player workspace"
-      title="Ready when you are."
-      description="Your bookings, next games, and court plans in one place."
+      title="Player overview"
+      description="Find a court and manage your bookings."
     >
       <div className="grid gap-3 sm:grid-cols-3">
         <DashboardStat
@@ -102,7 +102,7 @@ export function PlayerDashboard() {
         </article>
         <article className="rounded-xl bg-primary p-6 text-primary-foreground sm:p-8">
           <p className="text-[10px] font-extrabold uppercase tracking-[.16em] text-lime">
-            Find your next game
+            Book a court
           </p>
           <h2 className="mt-4 text-2xl font-bold">Choose a court, then invite your crew.</h2>
           <p className="mt-2 text-sm leading-6 text-primary-foreground/70">
