@@ -55,6 +55,7 @@ export const ModelName = {
   Slot: 'Slot',
   Booking: 'Booking',
   Payment: 'Payment',
+  PaymentAttempt: 'PaymentAttempt',
   User: 'User',
   ProviderInterest: 'ProviderInterest',
   Court: 'Court',
@@ -137,6 +138,20 @@ export const PaymentScalarFieldEnum = {
 } as const
 
 export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
+
+
+export const PaymentAttemptScalarFieldEnum = {
+  id: 'id',
+  bookingId: 'bookingId',
+  sessionKey: 'sessionKey',
+  bankTranId: 'bankTranId',
+  paymentUrl: 'paymentUrl',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PaymentAttemptScalarFieldEnum = (typeof PaymentAttemptScalarFieldEnum)[keyof typeof PaymentAttemptScalarFieldEnum]
 
 
 export const UserScalarFieldEnum = {

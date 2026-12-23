@@ -19,6 +19,18 @@ export const Role = {
 export type Role = (typeof Role)[keyof typeof Role]
 
 
+export const PaymentAttemptStatus = {
+  INITIALIZING: 'INITIALIZING',
+  PENDING: 'PENDING',
+  PAID: 'PAID',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED',
+  REVIEW: 'REVIEW'
+} as const
+
+export type PaymentAttemptStatus = (typeof PaymentAttemptStatus)[keyof typeof PaymentAttemptStatus]
+
+
 export const ProviderApplicationStatus = {
   PENDING: 'PENDING',
   APPROVED: 'APPROVED',
