@@ -16,6 +16,12 @@ enum Role {
   admin
 }
 
+enum ProviderApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum BookingStatus {
   PENDING
   PAID
@@ -126,6 +132,7 @@ model User {
   services      Service[]
   bookings      Booking[]
   providerInterest ProviderInterest?
+  courts         Court[]
 
   @@map("user")
 }
@@ -138,10 +145,31 @@ model ProviderInterest {
   phoneNumber         String
   email               String
   descriptionMarkdown String   @db.Text
+  status              ProviderApplicationStatus @default(PENDING)
+  reviewedAt          DateTime?
+  rejectionReason     String?
   createdAt           DateTime @default(now())
   updatedAt           DateTime @default(now()) @updatedAt
 
   @@index([createdAt])
+}
+
+model Court {
+  id          String   @id @default(cuid())
+  providerId  String
+  provider    User     @relation(fields: [providerId], references: [id], onDelete: Restrict)
+  name        String
+  area        String
+  address     String
+  description String   @default("") @db.Text
+  surface     String   @default("")
+  priceMinor  Int
+  currency    String   @default("BDT") @db.Char(3)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([providerId, isActive])
+  @@index([area])
 }
 
 model Session {

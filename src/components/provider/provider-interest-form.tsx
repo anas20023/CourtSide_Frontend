@@ -8,6 +8,8 @@ import '@uiw/react-markdown-preview/markdown.css';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { apiFetch } from '@/lib/api';
+import toast from 'react-hot-toast';
 
 export function ProviderInterestForm() {
     const [isOpen, setIsOpen] = useState(false);
@@ -26,9 +28,11 @@ export function ProviderInterestForm() {
         };
     }, [isOpen]);
 
-    function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        // TODO: Connect this form to the backend provider-interest endpoint.
+        const form = new FormData(event.currentTarget);
+        try { await apiFetch('/users/provider-applications', { method: 'POST', body: JSON.stringify({ location: form.get('location'), phoneNumber: form.get('phoneNumber'), email: form.get('email'), descriptionMarkdown: description }) }); toast.success('Application submitted for review.'); setIsOpen(false); event.currentTarget.reset(); setDescription(''); }
+        catch (error) { toast.error(error instanceof Error ? error.message : 'Unable to submit application.'); }
     }
 
     return (
