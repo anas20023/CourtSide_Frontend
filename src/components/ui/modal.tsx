@@ -25,7 +25,7 @@ export function Modal({
       onOpenChange={(next) => {
         if (!next && !busy) onClose();
       }}
-      disablePointerDismissal={wide || busy}
+      disablePointerDismissal={busy}
     >
       <DialogContent
         className={wide ? 'sm:max-w-2xl gap-4 p-4 sm:p-6' : 'gap-4 p-4 sm:p-6'}

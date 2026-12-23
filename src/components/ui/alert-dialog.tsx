@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog';
+// Base UI's AlertDialog always blocks outside clicks. Dialog supports backdrop dismissal.
+import { Dialog as AlertDialogPrimitive } from '@base-ui/react/dialog';
 import { cn } from '@/lib/utils';
 
 import { Button } from '@/components/ui/button';
@@ -42,6 +43,7 @@ function AlertDialogContent({
     <AlertDialogPortal>
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Popup
+        role="alertdialog"
         data-slot="alert-dialog-content"
         data-size={size}
         className={cn(
