@@ -6,6 +6,8 @@ import {
   Bell,
   CalendarDays,
   ChevronDown,
+  CreditCard,
+  History,
   LayoutDashboard,
   Menu,
   PanelLeftClose,
@@ -14,6 +16,7 @@ import {
   Settings2,
   ShieldCheck,
   Store,
+  UsersRound,
   X,
 } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
@@ -45,6 +48,10 @@ export function DashboardLayout({ children }: Readonly<{ children: React.ReactNo
             href: `/dashboard/${role}?view=queue`,
             icon: ShieldCheck,
           },
+          { label: 'User Management', href: `/dashboard/${role}?view=users`, icon: UsersRound },
+          { label: 'Courts', href: `/dashboard/${role}?view=courts`, icon: Store },
+          { label: 'Bookings', href: `/dashboard/${role}?view=bookings`, icon: CalendarDays },
+          { label: 'Payments', href: `/dashboard/${role}?view=payments`, icon: CreditCard },
           {
             label: 'Settings',
             href: `/dashboard/${role}?view=settings`,
@@ -59,11 +66,13 @@ export function DashboardLayout({ children }: Readonly<{ children: React.ReactNo
               icon: LayoutDashboard,
             },
             { label: 'Courts', href: '/courts', icon: Store },
+            { label: 'Provider Inventory', href: `/dashboard/${role}?view=inventory`, icon: Store },
             {
               label: 'Bookings',
               href: `/dashboard/${role}?view=bookings`,
               icon: CalendarDays,
             },
+            { label: 'Payments', href: `/dashboard/${role}?view=payments`, icon: CreditCard },
             {
               label: 'Settings',
               href: `/dashboard/${role}?view=settings`,
@@ -82,6 +91,7 @@ export function DashboardLayout({ children }: Readonly<{ children: React.ReactNo
               href: `/dashboard/${role}?view=bookings`,
               icon: CalendarDays,
             },
+            { label: 'Booking History', href: `/dashboard/${role}?view=history`, icon: History },
             {
               label: 'Settings',
               href: `/dashboard/${role}?view=settings`,
