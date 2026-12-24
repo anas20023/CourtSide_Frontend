@@ -100,7 +100,7 @@ function ProfileDetails({
             required
           />
         </Label>
-        <Label>
+        {/* <Label>
           Profile image URL or upload
           <Input
             className="mt-2 h-11"
@@ -109,7 +109,7 @@ function ProfileDetails({
             type="url"
             placeholder="https://..."
           />
-        </Label>
+        </Label> */}
         <Input
           className="h-11"
           type="file"
