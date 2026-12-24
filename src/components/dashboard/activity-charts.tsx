@@ -33,7 +33,12 @@ const colors: Record<string, string> = {
 function label(s: string) {
   return s[0] + s.slice(1).toLowerCase();
 }
-export function ActivityCharts({ playerCourts }: { playerCourts?: number | null }) {
+type Props = {
+  playerCourts?: number | null;
+  adminStats?: { users: number; courts: number; applications: number };
+};
+
+export function ActivityCharts({ playerCourts, adminStats }: Props) {
   const [stats, setStats] = useState<Stats>();
   const [error, setError] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -71,6 +76,8 @@ export function ActivityCharts({ playerCourts }: { playerCourts?: number | null 
       />
     );
   const { bookings, payments } = stats;
+  const { COMPLETED, CANCELLED, EXPIRED } = bookings.byStatus;
+  const closed = COMPLETED + CANCELLED + EXPIRED;
   const bars = Object.entries(bookings.byStatus).map(([name, count]) => ({
     name: label(name),
     count,
@@ -83,6 +90,26 @@ export function ActivityCharts({ playerCourts }: { playerCourts?: number | null 
   const total = slices.reduce((n, s) => n + s.count, 0);
   return (
     <>
+      {adminStats && (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <DashboardStat label="Users" value={String(adminStats.users)} note="All accounts" />
+          <DashboardStat
+            label="Active courts"
+            value={String(adminStats.courts)}
+            note="Published inventory"
+          />
+          <DashboardStat
+            label="Applications"
+            value={String(adminStats.applications)}
+            note="Total submitted"
+          />
+          <DashboardStat
+            label="Order success rate"
+            value={closed ? Math.round((COMPLETED * 100) / closed) + '%' : '—'}
+            note={COMPLETED + ' completed out of ' + closed + ' closed bookings'}
+          />
+        </div>
+      )}
       {playerCourts !== undefined && (
         <div className="grid gap-3 sm:grid-cols-3">
           <DashboardStat

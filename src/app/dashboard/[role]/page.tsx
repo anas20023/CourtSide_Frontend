@@ -1,6 +1,7 @@
 import { ReviewsPanel } from '@/components/dashboard/reviews-panel';
 import { notFound, redirect } from 'next/navigation';
 import { Suspense } from 'react';
+import { InterestQueue } from '@/components/dashboard/interest-queue';
 import { AdminDashboard } from '@/components/dashboard/admin-dashboard';
 import { PlayerDashboard } from '@/components/dashboard/player-dashboard';
 import { ProviderDashboard } from '@/components/dashboard/provider-dashboard';
@@ -93,6 +94,7 @@ async function DashboardContent({
           <BookingPanel role="admin" paymentsOnly />
         </DashboardShell>
       );
+    if (view === 'queue') return <InterestQueue />;
     return <AdminDashboard />;
   }
   if (role === 'provider') {
