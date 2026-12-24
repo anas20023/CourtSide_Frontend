@@ -1,13 +1,12 @@
 'use client';
 
+import { ActivityCharts } from './activity-charts';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { authDestination } from '@/lib/auth-destination';
 import { ArrowUpRight, CalendarDays, MapPin } from 'lucide-react';
 import { DashboardShell, DashboardStat } from './dashboard-shell';
-import { getBookings } from '@/lib/payments';
-import { useRefreshOnReturn } from '@/components/payment/use-payment';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { apiFetch } from '@/lib/api';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
@@ -69,14 +68,6 @@ type PlayerOverview = {
 export function PlayerDashboard() {
   const { destination } = authDestination(useSearchParams());
   const selectedCourt = destination?.startsWith('/courts/') ? destination : null;
-  const [count, setCount] = useState<number>();
-  const loadCount = useCallback(() => {
-    getBookings(1, false, undefined, 1)
-      .then(({ meta }) => setCount(meta.total))
-      .catch(() => setCount(undefined));
-  }, []);
-  useRefreshOnReturn(loadCount);
-  useEffect(loadCount, [loadCount]);
   const [data, setData] = useState<PlayerOverview | null>(null);
   useEffect(() => {
     apiFetch<PlayerOverview>('/overview/player')
@@ -89,19 +80,7 @@ export function PlayerDashboard() {
       title="Player overview"
       description="Find a court and manage your bookings."
     >
-      <div className="grid gap-3 sm:grid-cols-3">
-        <DashboardStat
-          label="Available courts"
-          value={String(data?.stats.availableCourts ?? '—')}
-          note="Open to book"
-        />
-        <DashboardStat
-          label="Active bookings"
-          value={String(count ?? '—')}
-          note="Includes pending reservations"
-        />
-        <DashboardStat label="Saved courts" value="0" note="Build your shortlist" />
-      </div>
+      <ActivityCharts playerCourts={data?.stats.availableCourts ?? null} />
       <section className="mt-4 grid gap-4 lg:grid-cols-[1.25fr_.75fr]">
         <article className="rounded-xl border border-border bg-background p-5 sm:p-6">
           <p className="text-xs font-semibold text-muted-foreground">CourtSide network</p>

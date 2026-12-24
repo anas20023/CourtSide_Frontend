@@ -1,5 +1,6 @@
 'use client';
 
+import { ActivityCharts } from './activity-charts';
 import Link from 'next/link';
 import { ArrowUpRight, BarChart3, CircleCheck, Plus } from 'lucide-react';
 import { DashboardShell, DashboardStat } from './dashboard-shell';
@@ -93,7 +94,8 @@ export function ProviderDashboard() {
           note="Current provider status"
         />
       </div>
-      <section className="mt-4 grid gap-4 lg:grid-cols-[1.05fr_.95fr]">
+      <ActivityCharts />
+      <section className="mt-4 grid gap-4 lg:grid-cols-1">
         <article className="rounded-xl border border-border bg-background p-5 sm:p-6">
           <p className="text-xs font-semibold text-muted-foreground">Inventory by area</p>
           <h2 className="mt-1 text-xl font-bold">Courts by area</h2>

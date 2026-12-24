@@ -1,3 +1,4 @@
+import { ReviewsPanel } from '@/components/dashboard/reviews-panel';
 import { notFound, redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { AdminDashboard } from '@/components/dashboard/admin-dashboard';
@@ -24,6 +25,22 @@ async function DashboardContent({
   const { view } = await searchParams;
   if (!roles.has(role)) notFound();
 
+  if (view === 'reviews')
+    return (
+      <DashboardShell
+        eyebrow="Player feedback"
+        title={role === 'admin' ? 'Manage reviews' : 'Review history'}
+        description={
+          role === 'admin'
+            ? 'Choose which reviews appear on the homepage.'
+            : role === 'provider'
+              ? 'Feedback from players at your venues.'
+              : 'Review completed visits from your booking history.'
+        }
+      >
+        <ReviewsPanel admin={role === 'admin'} />
+      </DashboardShell>
+    );
   if (view === 'settings') {
     return (
       <DashboardShell

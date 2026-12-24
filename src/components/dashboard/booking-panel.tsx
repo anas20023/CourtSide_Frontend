@@ -1,4 +1,6 @@
 'use client';
+import { InvoiceButton } from '@/components/payment/invoice-button';
+import { ReviewForm } from './review-form';
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -468,6 +470,26 @@ function BookingList({
                               </Button>
                             )
                           )}
+                          {role === 'player' &&
+                            !paymentsOnly &&
+                            status === 'COMPLETED' &&
+                            slot &&
+                            'payment' in booking &&
+                            (booking.review ? (
+                              <Link
+                                className="text-xs underline"
+                                href="/dashboard/player?view=reviews"
+                              >
+                                Reviewed
+                              </Link>
+                            ) : (
+                              <ReviewForm bookingId={id} court={court} />
+                            ))}
+                          {paymentsOnly &&
+                            payment &&
+                            ['PAID', 'REFUNDED'].includes(payment.status) && (
+                              <InvoiceButton id={id} />
+                            )}
                           {canCancel && (
                             <Button
                               size="sm"
@@ -529,6 +551,11 @@ function BookingList({
                                 {booking.user.email}
                               </p>
                             )}
+                            {!paymentsOnly &&
+                              payment &&
+                              ['PAID', 'REFUNDED'].includes(payment.status) && (
+                                <InvoiceButton id={id} />
+                              )}
                             {role === 'player' && payment && (
                               <Link
                                 href={'/payment/result?bookingId=' + encodeURIComponent(id)}

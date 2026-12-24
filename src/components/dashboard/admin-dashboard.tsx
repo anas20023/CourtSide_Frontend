@@ -1,5 +1,6 @@
 'use client';
 
+import { ActivityCharts } from './activity-charts';
 import { MarkdownDescription } from '@/components/markdown-description';
 import { Activity, ShieldCheck, UsersRound } from 'lucide-react';
 import { DashboardShell, DashboardStat } from './dashboard-shell';
@@ -215,6 +216,7 @@ export function AdminDashboard() {
       title="Admin overview"
       description="Review provider applications and platform activity."
     >
+      {view === 'overview' && <ActivityCharts />}
       {view === 'overview' ? (
         <section className="mt-5 grid gap-4 lg:grid-cols-[1.25fr_.75fr]">
           <div className="grid gap-4 sm:grid-cols-3">

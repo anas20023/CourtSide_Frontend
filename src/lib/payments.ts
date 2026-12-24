@@ -11,6 +11,7 @@ export type Payment = {
 };
 export type PaymentAttempt = { status: PaymentAttemptStatus; createdAt: string };
 export type Booking = {
+  review?: { status: string } | null;
   id: string;
   status: BookingStatus;
   bookingDate: string | null;

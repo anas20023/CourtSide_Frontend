@@ -1,32 +1,41 @@
-# CourtSide frontend
+# CourtSide · Web app
+
+**Find a court, book a slot and keep your payment record in one place.**
+
+[Features](#features) · [Demo accounts](#admin-login-and-demo-accounts) · [Local setup](#run-locally) · [Frontend](https://github.com/anas20023/CourtSide_Frontend) · [API](https://github.com/anas20023/Court_Side_Backend)
 
 ## Problem
 
-Players need to know which courts are free, what a slot costs and whether their payment secured it. Providers need to keep availability up to date as bookings come in. CourtSide brings schedules, reservations and payment status into one place.
+Players need to know which courts are free, what a slot costs and whether payment secured it. Providers need a schedule that stays accurate as reservations change. CourtSide connects both sides through a shared booking record.
 
 ## Live links
 
-Public URLs for the web app and API are pending confirmation.
+Public web and API links are awaiting confirmation. For local development, open the [web app](http://localhost:3000) or check [API health](http://localhost:5000/health).
 
-[Frontend repository](https://github.com/anas20023/CourtSide_Frontend) · [Backend repository](https://github.com/anas20023/Court_Side_Backend)
+## Features
 
-## Roles and features
-
-| Role | What they can do |
+| Role | Workspace |
 | --- | --- |
-| Player | Browse courts, compare time slots and prices, book, pay and review past bookings and payments. |
-| Provider | Publish courts with photos, manage schedules and prices, and review bookings and payments for their courts. |
-| Admin | Approve or reject provider applications, manage user roles and review booking and payment history across the platform. |
+| Player | Compare courts and turfs, reserve a slot, pay with SSLCOMMERZ and review completed visits. |
+| Provider | Publish photos and descriptions, manage prices and availability, approve bookings and read feedback from your venues. |
+| Admin | Decide provider applications, manage users and courts, monitor platform activity and publish or hide reviews. |
+
+- **Dashboards** show booking and payment charts for your account, your courts or the whole platform. Past records stay in Bookings and Payments.
+- **Invoices** are available under Payments for paid or refunded bookings. Only the booking player, court provider and admins can download the A4 PDF.
+- **Reviews** start in Bookings → History after completion. Players can submit one rating and comment per booking. Only reviews published by an admin appear on the homepage.
+- **Email** keeps applicants and decision makers informed. Players and providers receive payment and booking updates. Schedule edits notify the venue owner and affected players.
 
 ## Tech stack
 
-- **Frontend** — Next.js 16, React 19, TypeScript and Tailwind CSS.
-- **Backend** — Express 5, TypeScript, Zod, Prisma and PostgreSQL.
-- **Services** — Better Auth for sign-in, ImageKit for photos, Nodemailer for email and SSLCOMMERZ sandbox for payments.
+**Web** · Next.js 16, React 19, Tailwind CSS, Recharts and Better Auth
+
+**API** · Express 5, TypeScript, Zod, Prisma and PostgreSQL
+
+**Integrations** · ImageKit, SSLCOMMERZ sandbox, Nodemailer and PDFKit
 
 ## Design decision
 
-We hold a slot for 15 minutes during checkout. This gives the player time to finish payment without losing the slot to another booking. If the player leaves checkout, the hold expires so others can book.
+We save email jobs in the same database transaction as the change they describe. A cancelled transaction cannot send a false confirmation. If SMTP is temporarily unavailable, the worker retries delivery without asking the player to repeat checkout.
 
 ## Admin login and demo accounts
 

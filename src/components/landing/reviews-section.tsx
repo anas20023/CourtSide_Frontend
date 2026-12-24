@@ -3,6 +3,7 @@ import { ReviewsMarquee } from './reviews-marquee';
 
 export async function ReviewsSection() {
   const reviews = await getReviews();
+  if (!reviews.length) return null;
   return (
     <section
       className="overflow-hidden bg-court-wash py-24 sm:py-32"

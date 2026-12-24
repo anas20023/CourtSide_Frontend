@@ -8,7 +8,11 @@ export class ApiError extends Error {
     super(message);
   }
 }
-export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function apiFetch<T>(
+  path: string,
+  init: RequestInit = {},
+  format: 'json' | 'pdf' = 'json',
+): Promise<T> {
   const tokenResult = await authClient.$fetch('/token');
   const token = (tokenResult.data as { token?: string } | null)?.token;
   const response = await fetch(`${baseUrl}${path}`, {
@@ -19,6 +23,11 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
       ...init.headers,
     },
   });
+  if (response.ok && format === 'pdf') {
+    if (!response.headers.get('content-type')?.startsWith('application/pdf'))
+      throw new Error('Invalid invoice response.');
+    return (await response.blob()) as T;
+  }
   const body = await response.json().catch(() => null);
   if (!response.ok) {
     const details = Array.isArray(body?.details)

@@ -1,4 +1,5 @@
 'use client';
+import { InvoiceButton } from './invoice-button';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -344,6 +345,7 @@ function PaymentDetails({ id, checkout }: { id: string; checkout: boolean }) {
               <dt>Court booking</dt>
               <dd className="text-lg font-bold">{money(payment)}</dd>
             </dl>
+            {['PAID', 'REFUNDED'].includes(payment.status) && <InvoiceButton id={id} />}
             {error && <p role="alert">{error}</p>}
             {(pending || error) && (
               <Button disabled={submitting} loading={busy} onClick={() => check(pending)}>

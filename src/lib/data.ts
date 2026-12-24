@@ -1,5 +1,4 @@
 import courts from '../../data/courts.json';
-import reviews from '../../data/reviews.json';
 import slots from '../../data/slots.json';
 import { cacheLife } from 'next/cache';
 
@@ -12,7 +11,13 @@ export type Court = {
   price: number;
   image: string;
 };
-export type Review = (typeof reviews)[number];
+export type Review = {
+  name: string;
+  court: string;
+  comment: string;
+  rating: number;
+  createdAt: string;
+};
 export type Slot = (typeof slots)[number];
 
 export async function getCourts(): Promise<Court[]> {
@@ -46,10 +51,16 @@ export async function getCourts(): Promise<Court[]> {
     return courts as Court[];
   }
 }
-export async function getReviews() {
-  'use cache';
-  cacheLife('minutes');
-  return reviews;
+export async function getReviews(): Promise<Review[]> {
+  try {
+    const response = await fetch(
+      (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1') + '/reviews/published',
+      { cache: 'no-store', signal: AbortSignal.timeout(5000) },
+    );
+    return response.ok ? await response.json() : [];
+  } catch {
+    return [];
+  }
 }
 export async function getSlots() {
   'use cache';

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import {
   Bell,
+  Star,
   CalendarDays,
   CreditCard,
   LayoutDashboard,
@@ -54,6 +55,7 @@ export function DashboardLayout({ children }: Readonly<{ children: React.ReactNo
           { label: 'Courts', href: `/dashboard/${role}?view=courts`, icon: Store },
           { label: 'Bookings', href: `/dashboard/${role}?view=bookings`, icon: CalendarDays },
           { label: 'Payments', href: `/dashboard/${role}?view=payments`, icon: CreditCard },
+          { label: 'Reviews', href: `/dashboard/${role}?view=reviews`, icon: Star },
           {
             label: 'Settings',
             href: `/dashboard/${role}?view=settings`,
@@ -74,6 +76,7 @@ export function DashboardLayout({ children }: Readonly<{ children: React.ReactNo
               icon: CalendarDays,
             },
             { label: 'Payments', href: `/dashboard/${role}?view=payments`, icon: CreditCard },
+            { label: 'Reviews', href: `/dashboard/${role}?view=reviews`, icon: Star },
             {
               label: 'Settings',
               href: `/dashboard/${role}?view=settings`,
@@ -93,6 +96,7 @@ export function DashboardLayout({ children }: Readonly<{ children: React.ReactNo
               icon: CalendarDays,
             },
             { label: 'Payments', href: `/dashboard/${role}?view=payments`, icon: CreditCard },
+            { label: 'Reviews', href: `/dashboard/${role}?view=reviews`, icon: Star },
             {
               label: 'Settings',
               href: `/dashboard/${role}?view=settings`,
@@ -251,9 +255,7 @@ export function DashboardLayout({ children }: Readonly<{ children: React.ReactNo
                 initials
               )}
             </span>
-            <p
-              className="hidden items-center gap-2 text-sm font-semibold sm:flex"
-            >
+            <p className="hidden items-center gap-2 text-sm font-semibold sm:flex">
               {user?.name || 'Account'}
               {/* <ChevronDown size={15} className="text-court-muted" /> */}
             </p>

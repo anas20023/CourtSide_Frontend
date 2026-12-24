@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { ClubsSection } from './clubs-section';
 import { Footer } from './footer';
 import { HeroSection } from './hero-section';
@@ -26,7 +27,9 @@ export function LandingPage() {
         <HowItWorksSection />
         <ClubsSection />
         <ProviderCalloutSection />
-        <ReviewsSection />
+        <Suspense fallback={null}>
+          <ReviewsSection />
+        </Suspense>
         <WaitlistSection />
       </main>
       <Footer />
