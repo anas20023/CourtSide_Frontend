@@ -23,7 +23,7 @@ export default function ContactPage() {
           </div>
           <div className="rounded-2xl bg-accent p-6 sm:p-10">
             <div className="space-y-7">
-              <a className="flex items-start gap-4" href="mailto:hello@courtside.example">
+              <a className="flex items-start gap-4" href="mailto:anasibnbelal@gmail.com">
                 <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-foreground text-lime">
                   <Mail size={19} />
                 </span>
@@ -60,10 +60,10 @@ export default function ContactPage() {
           </div>
         </section>
         <section id="contact-form" className="mb-24 max-w-180">
-          <h2 className="text-3xl font-bold tracking-[-.05em] sm:text-4xl">Send a message</h2>
+          <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Send a message</h2>
           <form
             className="mt-7 grid gap-5"
-            action="mailto:hello@courtside.example"
+            action="mailto:anasibnbelal@gmail.com"
             method="post"
             encType="text/plain"
           >
@@ -107,7 +107,7 @@ export default function ContactPage() {
           <p className="text-[11px] font-extrabold uppercase tracking-[.13em] text-brand">
             Provider interest
           </p>
-          <h2 className="mt-3 text-3xl font-bold tracking-[-.05em] sm:text-4xl">
+          <h2 className="mt-3 text-3xl font-bold tracking-tighter sm:text-4xl">
             Tell us about your courts or turfs.
           </h2>
           <p className="mt-3 max-w-150 text-sm leading-6 text-muted-foreground">

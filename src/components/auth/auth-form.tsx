@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { Suspense, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { authDestination } from '@/lib/auth-destination';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -24,13 +24,11 @@ function Field({
   autoComplete?: string;
   required?: boolean;
 }>) {
-  const inputId = useId();
   return (
-    <Label className="mt-3 block" htmlFor={inputId}>
+    <Label className="mt-3 block">
       {label}
       <Input
         className="mt-1.5 h-11 rounded-lg"
-        id={inputId}
         name={id}
         type={type}
         autoComplete={autoComplete}
@@ -41,54 +39,24 @@ function Field({
   );
 }
 
+// Next.js keeps hidden pages mounted. Clear credentials when leaving either form.
+function resetOnHide(form: HTMLFormElement | null) {
+  if (!form) return;
+  const reset = () => form.reset();
+  window.addEventListener('pagehide', reset);
+  return () => {
+    window.removeEventListener('pagehide', reset);
+    reset();
+  };
+}
+
 function AuthForm({ register }: { register: boolean }) {
   const search = useSearchParams();
   const { query } = authDestination(search);
   const dashboard = query ? '/dashboard?' + query : '/dashboard';
-  const formRef = useRef<HTMLFormElement>(null);
   const request = useRef<AbortController | null>(null);
   const [pending, setPending] = useState<'email' | 'google' | null>(null);
   const [message, setMessage] = useState('');
-
-  useLayoutEffect(() => {
-    // Next keeps hidden routes mounted, including the form's DOM values.
-    const form = formRef.current;
-    function reset() {
-      request.current?.abort();
-      request.current = null;
-      form?.reset();
-      setPending(null);
-      setMessage('');
-    }
-    function restore(event: PageTransitionEvent) {
-      if (event.persisted) reset();
-    }
-    window.addEventListener('pageshow', restore);
-    window.addEventListener('pagehide', reset);
-    return () => {
-      window.removeEventListener('pageshow', restore);
-      window.removeEventListener('pagehide', reset);
-      reset();
-    };
-  }, []);
-
-  useEffect(() => {
-    const controller = request.current;
-    if (!pending || !controller) return;
-    // Also release the form if a successful OAuth response never navigates away.
-    const timeout = window.setTimeout(() => {
-      if (request.current !== controller) return;
-      controller.abort();
-      request.current = null;
-      setPending(null);
-      setMessage(
-        register && pending === 'email'
-          ? 'Registration timed out. Try signing in before creating the account again.'
-          : 'Sign-in timed out. Please try again.',
-      );
-    }, 20000);
-    return () => window.clearTimeout(timeout);
-  }, [pending, register]);
 
   async function authenticate(form?: FormData) {
     if (request.current) return;
@@ -101,29 +69,30 @@ function AuthForm({ register }: { register: boolean }) {
     }
     const controller = new AbortController();
     request.current = controller;
-    const fetchOptions = { signal: controller.signal };
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]);
+    const fetchOptions = { signal };
     setMessage('');
     setPending(form ? 'email' : 'google');
-    let navigating = false;
     try {
       if (!form) {
         const { data, error } = await authClient.signIn.social({
           provider: 'google',
+          disableRedirect: true,
           callbackURL: dashboard,
           errorCallbackURL:
             '/auth-error?from=' + (register ? 'register' : 'login') + (query ? '&' + query : ''),
           fetchOptions,
         });
-        if (controller.signal.aborted) return;
-        if (error || !data?.url || !data.redirect) throw new Error();
-        navigating = true;
+        signal.throwIfAborted();
+        if (error || !data?.url) throw new Error();
+        window.location.assign(data.url);
         return;
       }
 
       const { data, error } = register
         ? await authClient.signUp.email({ name, email, password, fetchOptions })
         : await authClient.signIn.email({ email, password, rememberMe: true, fetchOptions });
-      if (controller.signal.aborted) return;
+      signal.throwIfAborted();
       if (error || !data?.user) {
         setMessage(
           error?.message ||
@@ -135,18 +104,24 @@ function AuthForm({ register }: { register: boolean }) {
         setMessage('Check your email for a verification link, then sign in.');
         return;
       }
-      formRef.current?.reset();
       window.location.replace(dashboard);
-      navigating = true;
     } catch {
-      if (!controller.signal.aborted)
+      if (controller.signal.aborted) return;
+      if (signal.aborted) {
         setMessage(
-          form
-            ? 'Could not reach CourtSide. Please try again.'
-            : 'Could not connect to Google. Try again or use your email.',
+          register && form
+            ? 'Registration timed out. Try signing in before creating the account again.'
+            : 'Sign-in timed out. Please try again.',
         );
+        return;
+      }
+      setMessage(
+        form
+          ? 'Could not reach CourtSide. Please try again.'
+          : 'Could not connect to Google. Try again or use your email.',
+      );
     } finally {
-      if (!navigating && request.current === controller) {
+      if (request.current === controller) {
         request.current = null;
         setPending(null);
       }
@@ -154,7 +129,13 @@ function AuthForm({ register }: { register: boolean }) {
   }
   return (
     <form
-      ref={formRef}
+      ref={resetOnHide}
+      onReset={() => {
+        request.current?.abort();
+        request.current = null;
+        setPending(null);
+        setMessage('');
+      }}
       aria-busy={!!pending}
       onChange={() => setMessage('')}
       onSubmit={(event) => {
@@ -227,16 +208,10 @@ function AuthForm({ register }: { register: boolean }) {
     </form>
   );
 }
-function FormWithDestination({ register }: { register: boolean }) {
+export function FormWithDestination({ register }: { register: boolean }) {
   return (
     <Suspense fallback={<Skeleton className="h-72 w-full" />}>
       <AuthForm register={register} />
     </Suspense>
   );
-}
-export function LoginForm() {
-  return <FormWithDestination register={false} />;
-}
-export function RegistrationForm() {
-  return <FormWithDestination register />;
 }

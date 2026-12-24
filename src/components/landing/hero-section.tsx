@@ -24,13 +24,13 @@ export function HeroSection() {
           <Link href="/courts" className={buttonVariants({ size: 'lg' })}>
             Book now <ArrowRight size={17} />
           </Link>
-          <a
+          <Link
             className="group inline-flex items-center gap-2 text-sm font-bold text-foreground"
-            href="#contact"
+            href="/contact"
           >
             Contact us{' '}
             <ArrowRight className="transition-transform group-hover:translate-x-1" size={15} />
-          </a>
+          </Link>
         </div>
       </div>
       <BookingPreview />

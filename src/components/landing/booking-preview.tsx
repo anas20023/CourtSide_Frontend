@@ -2,12 +2,13 @@
 
 import { ArrowRight, CalendarDays, Check, Clock3, MapPin, ShieldCheck, Users } from 'lucide-react';
 import { useState } from 'react';
-import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
+import { useRouter } from 'next/navigation';
 
 const timeSlots = ['06:00', '07:30', '09:00', '10:30', '12:00', '17:00'];
 
 export function BookingPreview() {
+  const router = useRouter()
   const [selectedSlot, setSelectedSlot] = useState('09:00');
   return (
     <div className="relative min-w-0 max-w-full">
@@ -117,7 +118,9 @@ export function BookingPreview() {
               </span>
               <Button
                 size="sm"
-                onClick={() => toast.success(`Court 01 reserved for ${selectedSlot}`)}
+                onClick={() =>{
+                  router.push('/courts')
+                }}
               >
                 Reserve court <ArrowRight size={14} />
               </Button>

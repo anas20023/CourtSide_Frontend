@@ -43,8 +43,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={cn(sora.className, 'font-sans', inter.variable)}>
       <body>
         {children}
-        <Toaster
-          position="top-center"
+        <Toaster position="top-center"
           toastOptions={{
             style: {
               color: '#0f3d2e',

@@ -1,5 +1,5 @@
 import { AuthShell } from '@/components/auth/auth-shell';
-import { LoginForm } from '@/components/auth/auth-form';
+import { FormWithDestination } from '@/components/auth/auth-form';
 
 export const metadata = { title: 'Sign in' };
 
@@ -10,7 +10,7 @@ export default function LoginPage() {
       title="Sign in to CourtSide."
       description="Access your bookings and find your next available court."
     >
-      <LoginForm />
+      <FormWithDestination register={false} />
     </AuthShell>
   );
 }

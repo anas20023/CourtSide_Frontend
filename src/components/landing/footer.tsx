@@ -70,7 +70,7 @@ export function Footer() {
             </Link>
             <Link
               className="inline-flex w-fit items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground"
-              href="mailto:hello@courtside.example"
+              href="mailto:anasibnbelal@gmail.com"
             >
               <Mail size={14} /> Email us
             </Link>
