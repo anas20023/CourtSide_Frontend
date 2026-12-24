@@ -27,11 +27,24 @@ Public web and API links are awaiting confirmation. For local development, open 
 
 ## Tech stack
 
-**Web** · Next.js 16, React 19, Tailwind CSS, Recharts and Better Auth
+| Area | Technologies |
+| --- | --- |
+| Web app | Next.js 16 App Router, React 19, TypeScript 5 |
+| Interface | Tailwind CSS 4, shadcn/ui, Base UI, Lucide icons |
+| Charts and Markdown | Recharts, React MD Editor, React Markdown, remark-gfm |
+| Accounts and data | Better Auth, Prisma 7, PostgreSQL |
+| Media and email | ImageKit, Nodemailer |
+| Payments | SSLCOMMERZ sandbox through the CourtSide API |
 
-**API** · Express 5, TypeScript, Zod, Prisma and PostgreSQL
+## SSLCOMMERZ sandbox
 
-**Integrations** · ImageKit, SSLCOMMERZ sandbox, Nodemailer and PDFKit
+**Checkout is for testing only.** Use sandbox payment details. The gateway simulates the transaction, but CourtSide saves the booking and payment status in the configured database.
+
+1. Sign in as a player and reserve a slot priced at **BDT 10 or more**.
+2. Open **Bookings**, select **Pay now** and complete the billing form.
+3. Choose a test outcome on `sandbox.sslcommerz.com`. After returning to CourtSide, check **Payments** for the result. If confirmation is pending, use **Check status** in Bookings.
+
+The frontend accepts checkout links only from `https://sandbox.sslcommerz.com`. Keep store credentials in the backend environment.
 
 ## Design decision
 
