@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { authDestination } from '@/lib/auth-destination';
+import { authDestination, dashboardForRole } from '@/lib/auth-destination';
 import { auth } from '@/lib/auth';
 
 const securedPrefixes = ['/dashboard', '/profile', '/bookings', '/settings', '/account'];
@@ -8,10 +8,6 @@ const authRoutes = ['/login', '/register'];
 
 function isUnder(pathname: string, prefix: string) {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
-}
-
-function dashboardForRole(role: unknown) {
-  return role === 'admin' || role === 'provider' || role === 'player' ? role : 'player';
 }
 
 export async function proxy(request: NextRequest) {

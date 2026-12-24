@@ -1,5 +1,6 @@
 'use client';
 
+import { Pagination } from '@/components/ui/pagination';
 import { useEffect, useState, type FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import { apiFetch } from '@/lib/api';
@@ -139,27 +140,11 @@ export function InterestQueue() {
               </div>
             </article>
           ))}
-          {page.meta.totalPages > 1 && (
-            <footer className="flex items-center justify-between gap-2 p-4 text-xs">
-              <Button
-                size="sm"
-                variant="secondary"
-                disabled={pageNumber === 1}
-                onClick={() => setPageNumber(pageNumber - 1)}
-              >
-                Previous
-              </Button>
-              Page {pageNumber} of {page.meta.totalPages} · {page.meta.total} applications
-              <Button
-                size="sm"
-                variant="secondary"
-                disabled={pageNumber >= page.meta.totalPages}
-                onClick={() => setPageNumber(pageNumber + 1)}
-              >
-                Next
-              </Button>
-            </footer>
-          )}
+          <Pagination
+            page={pageNumber}
+            totalPages={page.meta.totalPages}
+            onChange={setPageNumber}
+          />
         </section>
       )}
       {dialog && (

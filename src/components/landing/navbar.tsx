@@ -1,5 +1,6 @@
 'use client';
 
+import { dashboardForRole } from '@/lib/auth-destination';
 import { LogIn, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -11,10 +12,7 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { data: session, isPending } = authClient.useSession();
   const user = session?.user;
-  const role =
-    user?.role === 'admin' || user?.role === 'provider' || user?.role === 'player'
-      ? user.role
-      : 'player';
+  const role = dashboardForRole(user?.role);
   const initials = user?.name?.trim().slice(0, 2).toUpperCase() || 'US';
   const [accountOpen, setAccountOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
@@ -33,27 +31,20 @@ export function Navbar() {
             ' absolute left-0 right-0 top-18.5 flex-col gap-2 rounded-xl border border-border bg-background p-4 shadow-xl sm:static sm:flex sm:flex-row sm:items-center sm:gap-8 sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none'
           }
         >
-          <Link
-            className="py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
-            href="/courts"
-            onClick={closeMenu}
-          >
-            Browse courts
-          </Link>
-          <Link
-            className="py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
-            href="/how-it-works"
-            onClick={closeMenu}
-          >
-            How it works
-          </Link>
-          <Link
-            className="py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
-            href="/contact"
-            onClick={closeMenu}
-          >
-            Contact
-          </Link>
+          {[
+            ['/courts', 'Browse courts'],
+            ['/how-it-works', 'How it works'],
+            ['/contact', 'Contact'],
+          ].map(([href, label]) => (
+            <Link
+              key={href}
+              href={href}
+              className="py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
+              onClick={closeMenu}
+            >
+              {label}
+            </Link>
+          ))}
           <div className="mt-2 flex items-center justify-end gap-2 border-t border-border pt-3 sm:mt-0 sm:border-0 sm:pt-0">
             {user ? (
               <div className="relative">

@@ -1,27 +1,14 @@
 'use client';
-import { InvoiceButton } from './invoice-button';
+import { PaymentSummary } from './payment-summary';
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  UserRound,
-  Timer,
-  ReceiptText,
-  CalendarDays,
-  MapPin,
-  CircleCheck,
-  Clock3,
-  CircleAlert,
-  LoaderCircle,
-} from 'lucide-react';
+import { ArrowLeft, Timer, CircleCheck, Clock3, CircleAlert, LoaderCircle } from 'lucide-react';
 import { Navbar } from '@/components/landing/navbar';
-import { StatusBadge } from './status-badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { authClient } from '@/lib/auth-client';
 import { getPublicCourt } from '@/lib/public-courts';
-import { dateTime, getBookings, money, type Booking } from '@/lib/payments';
+import { dateTime, getBookings, canPay, type Booking } from '@/lib/payments';
 import { usePayment } from './use-payment';
 import { Billing } from './billing';
 
@@ -161,10 +148,8 @@ function PaymentDetails({ id, checkout }: { id: string; checkout: boolean }) {
   const { payment, state: recordState, now, seconds, busy, error, check } = usePayment(id);
   const [submitting, setSubmitting] = useState(false);
   const status = payment?.booking.status;
-  const { booking, image, failed, retry } = useBooking(
-    id,
-    status && ['CANCELLED', 'EXPIRED', 'COMPLETED'].includes(status),
-  );
+  const archived = status && ['CANCELLED', 'EXPIRED', 'COMPLETED'].includes(status);
+  const { booking, image, failed, retry } = useBooking(id, archived);
   if (!payment || !recordState)
     return busy ? (
       <Verifying />
@@ -189,13 +174,13 @@ function PaymentDetails({ id, checkout }: { id: string; checkout: boolean }) {
         ? 'closed'
         : recordState;
   const pending = state === 'resume' || state === 'checking';
-  const payable = ['ready', 'resume', 'cancelled', 'failed'].includes(state);
+  const payable = canPay(state);
   const showForm = checkout && payable;
   const Icon = state === 'paid' ? CircleCheck : pending || state === 'ready' ? Clock3 : CircleAlert;
   const remaining = [Math.floor(seconds / 60), seconds % 60]
     .map((n) => String(n).padStart(2, '0'))
     .join(':');
-  const archived = ['CANCELLED', 'EXPIRED', 'COMPLETED'].includes(payment.booking.status);
+
   return (
     <>
       {showForm && (
@@ -272,80 +257,13 @@ function PaymentDetails({ id, checkout }: { id: string; checkout: boolean }) {
             {pending && (!seconds || unavailable) && (
               <p>The slot is no longer payable. Check the transaction before booking again.</p>
             )}
-            {slot && booking.bookingDate && (
-              <>
-                <div className="flex items-center gap-3">
-                  {image && (
-                    <Image
-                      src={image}
-                      width={160}
-                      height={160}
-                      alt=""
-                      className="size-16 shrink-0 rounded-md object-cover sm:size-20"
-                    />
-                  )}
-                  <div className="min-w-0">
-                    <h2 className="text-lg font-bold tracking-tight">{slot.court.name}</h2>
-                    <p className="mt-1 flex gap-1.5 text-muted-foreground">
-                      <MapPin aria-hidden size={15} className="mt-0.5 shrink-0" />
-                      {slot.court.address} · {slot.court.area}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex gap-2 border-t pt-4">
-                  <CalendarDays aria-hidden size={17} className="mt-0.5 shrink-0 text-brand" />
-                  <div>
-                    <p className="font-semibold">
-                      {dateTime(slot.startsAt)} –{' '}
-                      {new Date(slot.endsAt).toLocaleTimeString('en-BD', {
-                        timeZone: 'Asia/Dhaka',
-                        timeStyle: 'short',
-                      })}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {(Date.parse(slot.endsAt) - Date.parse(slot.startsAt)) / 60000} minutes ·
-                      Dhaka time
-                    </p>
-                  </div>
-                </div>
-                <div className="flex gap-2">
-                  <UserRound size={17} aria-hidden className="mt-0.5 shrink-0 text-brand" />
-                  <div>
-                    <p className="font-semibold">{booking.user.name}</p>
-                    <p className="text-muted-foreground">{booking.user.email}</p>
-                  </div>
-                </div>
-              </>
-            )}
-            {failed && (
-              <Button variant="secondary" onClick={retry}>
-                Reload booking details
-              </Button>
-            )}
-            <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2.5 border-t pt-4 [&_dt]:text-muted-foreground [&_dd]:text-right">
-              <dt className="flex items-center gap-1.5">
-                <ReceiptText size={15} aria-hidden />
-                Reference
-              </dt>
-              <dd className="text-xs">{id}</dd>
-              <dt>Booking</dt>
-              <dd>
-                <StatusBadge status={payment.booking.status} />
-              </dd>
-              <dt>Payment</dt>
-              <dd>
-                <StatusBadge status={payment.status} />
-              </dd>
-              {payment.paidAt && (
-                <>
-                  <dt>Paid on</dt>
-                  <dd>{dateTime(payment.paidAt)}</dd>
-                </>
-              )}
-              <dt>Court booking</dt>
-              <dd className="text-lg font-bold">{money(payment)}</dd>
-            </dl>
-            {['PAID', 'REFUNDED'].includes(payment.status) && <InvoiceButton id={id} />}
+            <PaymentSummary
+              booking={booking}
+              image={image}
+              payment={payment}
+              failed={failed}
+              retry={retry}
+            />
             {error && <p role="alert">{error}</p>}
             {(pending || error) && (
               <Button disabled={submitting} loading={busy} onClick={() => check(pending)}>

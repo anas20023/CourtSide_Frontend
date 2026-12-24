@@ -1,65 +1,24 @@
 'use client';
-import { InvoiceButton } from '@/components/payment/invoice-button';
-import { ReviewForm } from './review-form';
-import { Fragment, useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
-import {
-  CalendarDays,
-  ChevronDown,
-  Clock3,
-  CreditCard,
-  Hash,
-  History,
-  Mail,
-  MapPin,
-  ReceiptText,
-  Timer,
-  UserRound,
-  RefreshCw,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { CalendarDays, CreditCard, History, RefreshCw } from 'lucide-react';
+import { BookingRow, type Action, type Role, type Row, type List } from './booking-row';
+import { Pagination } from '@/components/ui/pagination';
 import toast from 'react-hot-toast';
 import { apiFetch, ApiError } from '@/lib/api';
-import { StatusBadge } from '@/components/payment/status-badge';
 import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useRefreshOnReturn } from '@/components/payment/use-payment';
 import {
-  dateTime,
   getBookings,
   getPaymentHistory,
   getPaymentStatus,
-  money,
-  managementAction,
   paymentError,
-  paymentState,
-  type Booking,
   type Page,
-  type Payment,
-  type PaymentHistoryResponse,
-  type PaymentStatusResponse,
 } from '@/lib/payments';
-
-type Role = 'player' | 'provider' | 'admin';
-type Action = { id: string; status: 'APPROVED' | 'COMPLETED' | 'CANCELLED'; label: string };
-type Row = {
-  booking: Booking | PaymentHistoryResponse['items'][number]['booking'];
-  payment: Payment | null;
-  id: string;
-  verified?: PaymentStatusResponse;
-};
 
 async function load(
   page: number,
@@ -91,76 +50,6 @@ async function load(
       }),
     ),
   };
-}
-
-const day = new Intl.DateTimeFormat('en-BD', { timeZone: 'Asia/Dhaka', dateStyle: 'medium' });
-const clock = new Intl.DateTimeFormat('en-BD', { timeZone: 'Asia/Dhaka', timeStyle: 'short' });
-
-function Schedule({ booking }: { booking: Row['booking'] }) {
-  const slot = booking.courtSlot;
-  if (!slot || !booking.bookingDate) return <>Schedule unavailable</>;
-  const range =
-    'holdExpiresAt' in booking
-      ? clock.formatRange(new Date(slot.startsAt), new Date(slot.endsAt))
-      : slot.startsAt + ' – ' + slot.endsAt;
-  return (
-    <>
-      <p className="flex items-center gap-1.5 font-medium">
-        <CalendarDays aria-hidden size={14} className="text-brand" />
-        {day.format(new Date(booking.bookingDate))}
-      </p>
-      <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Clock3 aria-hidden size={14} />
-        {range}
-        <span className="xl:sr-only">Dhaka</span>
-      </p>
-    </>
-  );
-}
-
-function PlayerAction({ row, now }: { row: Row; now: number }) {
-  const { id, booking, payment, verified } = row;
-  const status = verified?.booking.status ?? booking.status;
-  const state = verified && paymentState(verified, now);
-  const result = '/payment/result?bookingId=' + encodeURIComponent(id);
-  const slot = booking.courtSlot;
-  const eligible =
-    state &&
-    ['ready', 'failed', 'cancelled'].includes(state) &&
-    booking.bookingDate &&
-    slot &&
-    Date.parse(slot.startsAt) > now;
-  let label = '';
-  if (payment?.status === 'REFUNDED') label = 'View refund status';
-  else if (state === 'review') label = 'Under review';
-  else if (state === 'checking' || state === 'resume') label = 'Check status';
-  else if (eligible)
-    label =
-      state === 'failed' ? 'Retry payment' : state === 'cancelled' ? 'Resume checkout' : 'Pay now';
-  else if (status === 'PAID' && payment?.status === 'PAID') label = 'Awaiting approval';
-  else if (status === 'APPROVED') label = 'View booking';
-  else if (status === 'PENDING') label = 'Check status';
-  return (
-    <>
-      {payment && label && (
-        <Link
-          className={buttonVariants({ size: 'sm', variant: eligible ? 'default' : 'secondary' })}
-          href={eligible ? '/checkout/' + encodeURIComponent(id) : result}
-        >
-          {label}
-        </Link>
-      )}
-      {(status === 'EXPIRED' || (state === 'closed' && status === 'PENDING')) &&
-        payment?.status !== 'PAID' &&
-        payment?.status !== 'REFUNDED' &&
-        state !== 'review' &&
-        state !== 'checking' && (
-          <Link href="/courts" className={buttonVariants({ size: 'sm' })}>
-            Book again
-          </Link>
-        )}
-    </>
-  );
 }
 
 export function BookingPanel({
@@ -256,7 +145,6 @@ export function BookingPanel({
   );
 }
 
-type List = 'active' | 'history' | 'all';
 function BookingList({
   role,
   list,
@@ -277,16 +165,16 @@ function BookingList({
   const history = list === 'history';
   const [expanded, setExpanded] = useState<string | null>(null);
   const Icon = history ? History : paymentsOnly ? CreditCard : CalendarDays;
-  const title =
-    list === 'all'
-      ? 'All payments'
-      : paymentsOnly
-        ? history
-          ? 'Payment history'
-          : 'Payments for active bookings'
-        : history
-          ? 'Booking history'
-          : 'Active bookings';
+  const content = {
+    all: ['All payments', 'No payments yet.'],
+    history: paymentsOnly
+      ? ['Payment history', 'No past payments yet.']
+      : ['Booking history', 'No past bookings yet.'],
+    active: paymentsOnly
+      ? ['Payments for active bookings', 'No payments for active bookings.']
+      : ['Active bookings', 'No active bookings.'],
+  };
+  const [title, empty] = content[list];
   const [result, setResult] = useState<{ query: string; data?: Page<Row>; error?: string }>();
   const [page, setPage] = useState(1);
   const [now, setNow] = useState(0);
@@ -349,17 +237,7 @@ function BookingList({
             <Button onClick={reload}>Try again</Button>
           </div>
         ) : !data?.items.length ? (
-          <p className="p-6 text-sm text-muted-foreground">
-            {history
-              ? paymentsOnly
-                ? 'No past payments yet.'
-                : 'No past bookings yet.'
-              : list === 'all'
-                ? 'No payments yet.'
-                : paymentsOnly
-                  ? 'No payments for active bookings.'
-                  : 'No active bookings.'}
-          </p>
+          <p className="p-6 text-sm text-muted-foreground">{empty}</p>
         ) : (
           <Table className="max-xl:block wrap-anywhere xl:table-fixed [&_thead]:bg-court-panel [&_th]:text-[11px] [&_th]:font-semibold [&_th]:tracking-wide xl:[&_td:first-child]:pl-6 xl:[&_th:first-child]:pl-6 xl:[&_td:last-child]:pr-6 xl:[&_th:last-child]:pr-6 [&_thead]:max-xl:sr-only [&_tbody]:max-xl:block [&_td]:max-xl:block [&_td]:max-xl:px-0 [&_td]:max-xl:py-1">
             <TableHeader>
@@ -374,232 +252,29 @@ function BookingList({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.items.map((row) => {
-                const { id, booking, payment, verified } = row;
-                const slot = booking.courtSlot;
-                const open = expanded === id;
-                const detailsId = list + '-' + id;
-                const court = slot?.court.name ?? 'Court unavailable';
-                const status = verified?.booking.status ?? booking.status;
-                const nextStatus = managementAction(status, payment?.status);
-                const original = 'payment' in booking ? booking.payment : null;
-                const canCancel =
-                  !history &&
-                  status === 'PENDING' &&
-                  !original?.checkoutId &&
-                  payment?.status !== 'PAID' &&
-                  payment?.status !== 'REFUNDED' &&
-                  'holdExpiresAt' in booking &&
-                  (role !== 'player' ||
-                    !payment ||
-                    (verified &&
-                      ['ready', 'failed', 'cancelled', 'unsupported', 'closed'].includes(
-                        paymentState(verified, now),
-                      )));
-                return (
-                  <Fragment key={id}>
-                    <TableRow className="max-sm:relative max-xl:grid max-xl:grid-cols-[1fr_auto] max-xl:items-center max-xl:gap-x-2 max-xl:gap-y-1 max-xl:p-4 sm:max-xl:grid-cols-[1.25fr_1fr_auto] sm:max-xl:px-6 xl:[&_td]:py-4">
-                      <TableCell className="max-sm:col-span-2 max-sm:pr-11">
-                        <p className="font-semibold">{court}</p>
-                        {slot && (
-                          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <MapPin size={14} aria-hidden />
-                            {slot.court.area}
-                          </p>
-                        )}
-                        {role !== 'player' && 'user' in booking && (
-                          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <UserRound size={14} aria-hidden />
-                            {booking.user.name}
-                          </p>
-                        )}
-                      </TableCell>
-                      <TableCell className="max-sm:col-span-2">
-                        <Schedule booking={booking} />
-                        {status === 'PENDING' && 'holdExpiresAt' in booking && (
-                          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <Timer aria-hidden size={14} />
-                            Hold ends {dateTime(booking.holdExpiresAt)}
-                          </p>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {payment ? (
-                          <>
-                            <p className="mb-1 flex items-center gap-1.5 font-semibold tabular-nums">
-                              <CreditCard
-                                size={15}
-                                aria-hidden
-                                className="text-muted-foreground xl:hidden"
-                              />
-                              {money(payment)}
-                            </p>
-                            <span className="sr-only">Payment </span>
-                            <StatusBadge status={payment.status} />
-                          </>
-                        ) : (
-                          'No payment record'
-                        )}
-                      </TableCell>
-                      <TableCell className="max-sm:self-end max-sm:text-right">
-                        <span className="mb-1 block text-xs text-muted-foreground sm:sr-only">
-                          Booking
-                        </span>
-                        <StatusBadge status={status} />
-                      </TableCell>
-                      <TableCell className="sm:max-xl:col-span-2 max-sm:col-span-full ">
-                        <div className="flex flex-wrap items-center justify-end gap-2">
-                          {role === 'player' ? (
-                            <PlayerAction row={row} now={now} />
-                          ) : (
-                            nextStatus && (
-                              <Button
-                                size="sm"
-                                onClick={() =>
-                                  confirm({
-                                    id,
-                                    status: nextStatus,
-                                    label:
-                                      nextStatus === 'APPROVED'
-                                        ? 'approve this booking'
-                                        : 'complete this booking',
-                                  })
-                                }
-                              >
-                                {nextStatus === 'APPROVED' ? 'Approve' : 'Complete'}
-                              </Button>
-                            )
-                          )}
-                          {role === 'player' &&
-                            !paymentsOnly &&
-                            status === 'COMPLETED' &&
-                            slot &&
-                            'payment' in booking &&
-                            (booking.review ? (
-                              <Link
-                                className="text-xs underline"
-                                href="/dashboard/player?view=reviews"
-                              >
-                                Reviewed
-                              </Link>
-                            ) : (
-                              <ReviewForm bookingId={id} court={court} />
-                            ))}
-                          {paymentsOnly &&
-                            payment &&
-                            ['PAID', 'REFUNDED'].includes(payment.status) && (
-                              <InvoiceButton id={id} />
-                            )}
-                          {canCancel && (
-                            <Button
-                              size="sm"
-                              variant="danger"
-                              onClick={() =>
-                                confirm({ id, status: 'CANCELLED', label: 'cancel this booking' })
-                              }
-                            >
-                              Cancel
-                            </Button>
-                          )}
-                          <Button
-                            size="icon"
-                            className="max-sm:absolute max-sm:top-4 max-sm:right-4"
-                            variant={open ? 'soft' : 'secondary'}
-                            aria-label={
-                              (open ? 'Hide' : 'Show') + ' details for ' + court + ', ' + id
-                            }
-                            title={open ? 'Hide details' : 'View details'}
-                            aria-expanded={open}
-                            aria-controls={open ? detailsId : undefined}
-                            onClick={() => setExpanded(open ? null : id)}
-                          >
-                            <ChevronDown
-                              size={17}
-                              aria-hidden
-                              className={open ? 'rotate-180' : ''}
-                            />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                    {open && (
-                      <TableRow className="bg-court-panel max-xl:block">
-                        <TableCell colSpan={5} className="max-xl:mx-4 sm:max-xl:mx-6">
-                          <div
-                            id={detailsId}
-                            className="flex flex-wrap items-center gap-x-8 gap-y-3 py-2 text-xs"
-                          >
-                            <div className="flex min-w-0 items-center gap-2">
-                              <Hash aria-hidden size={15} className="shrink-0 text-brand" />
-                              <div>
-                                <p className="text-muted-foreground">Booking reference</p>
-                                <p className="select-all font-medium">{id}</p>
-                              </div>
-                            </div>
-                            {payment?.paidAt && (
-                              <div className="flex items-center gap-2">
-                                <ReceiptText aria-hidden size={16} className="text-brand" />
-                                <div>
-                                  <p className="text-muted-foreground">Paid on (Dhaka)</p>
-                                  {dateTime(payment.paidAt)}
-                                </div>
-                              </div>
-                            )}
-                            {role !== 'player' && 'user' in booking && (
-                              <p className="flex min-w-0 items-center gap-2">
-                                <Mail aria-hidden size={15} className="shrink-0 text-brand" />
-                                {booking.user.email}
-                              </p>
-                            )}
-                            {!paymentsOnly &&
-                              payment &&
-                              ['PAID', 'REFUNDED'].includes(payment.status) && (
-                                <InvoiceButton id={id} />
-                              )}
-                            {role === 'player' && payment && (
-                              <Link
-                                href={'/payment/result?bookingId=' + encodeURIComponent(id)}
-                                className="font-semibold underline underline-offset-4"
-                              >
-                                Payment details
-                              </Link>
-                            )}
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </Fragment>
-                );
-              })}
+              {data.items.map((row) => (
+                <BookingRow
+                  key={row.id}
+                  row={row}
+                  list={list}
+                  role={role}
+                  now={now}
+                  paymentsOnly={paymentsOnly}
+                  confirm={confirm}
+                  open={expanded === row.id}
+                  toggle={() => setExpanded(expanded === row.id ? null : row.id)}
+                />
+              ))}
             </TableBody>
           </Table>
         )}
-        {data && data.meta.totalPages > 1 && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t px-5 py-4">
-            <p className="text-xs">
-              Page {data.meta.page} of {data.meta.totalPages}
-            </p>
-            <div className="flex gap-2">
-              <Button
-                size="icon"
-                variant="secondary"
-                aria-label={title + ' previous page'}
-                disabled={page <= 1}
-                onClick={() => setPage(page - 1)}
-              >
-                <ChevronLeft size={16} />
-              </Button>
-              <Button
-                size="icon"
-                variant="secondary"
-                aria-label={title + ' next page'}
-                disabled={page >= data.meta.totalPages}
-                onClick={() => setPage(page + 1)}
-              >
-                <ChevronRight size={16} />
-              </Button>
-            </div>
-          </div>
+        {data && (
+          <Pagination
+            label={title}
+            page={page}
+            totalPages={data.meta.totalPages}
+            onChange={setPage}
+          />
         )}
       </CardContent>
     </Card>

@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { SessionList } from './session-list';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { KeyRound, LockKeyhole, LogOut, ShieldCheck, UserRound } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -26,16 +27,16 @@ function ProfileDetails({
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setIsSaving(true);
-    const { error } = await authClient.updateUser({
-      name,
-      image: image.trim() || null,
-    });
-    setIsSaving(false);
-    if (error) {
+    try {
+      const { error } = await authClient.updateUser({ name, image: image.trim() || null });
+      if (error) throw new Error();
+      await refetch();
+    } catch {
       toast.error('Unable to update your profile.');
       return;
+    } finally {
+      setIsSaving(false);
     }
-    await refetch();
     toast.success('Profile updated.');
   }
 
@@ -138,27 +139,7 @@ export function DashboardSettings() {
   const { data: session, refetch } = authClient.useSession();
   const user = session?.user;
   const [isChangingPassword, setIsChangingPassword] = useState(false);
-  const [sessions, setSessions] = useState<
-    Array<{
-      id: string;
-      token: string;
-      userAgent?: string | null;
-      ipAddress?: string | null;
-      expiresAt: Date | string;
-    }>
-  >([]);
   const [sessionsRevision, refreshSessions] = useState(0);
-  useEffect(() => {
-    let active = true;
-    authClient.listSessions().then(({ data, error }) => {
-      if (!active) return;
-      if (error) toast.error('Unable to retrieve sessions.');
-      else if (data) setSessions(data);
-    });
-    return () => {
-      active = false;
-    };
-  }, [sessionsRevision]);
 
   async function handlePasswordSubmit(event: React.FormEvent<HTMLFormElement>) {
     const element = event.currentTarget;
@@ -172,16 +153,20 @@ export function DashboardSettings() {
       return;
     }
     setIsChangingPassword(true);
-    const { error } = await authClient.changePassword({
-      currentPassword,
-      newPassword,
-      revokeOtherSessions: true,
-    });
-    setIsChangingPassword(false);
-    if (error) {
+    try {
+      const { error } = await authClient.changePassword({
+        currentPassword,
+        newPassword,
+        revokeOtherSessions: true,
+      });
+      if (error) throw new Error();
+    } catch {
       toast.error('Unable to change your password. Check your current password.');
       return;
+    } finally {
+      setIsChangingPassword(false);
     }
+    refreshSessions((n) => n + 1);
     element.reset();
     toast.success('Password changed and other sessions revoked.');
   }
@@ -195,16 +180,6 @@ export function DashboardSettings() {
     toast.success('Other sessions have been revoked.');
     refreshSessions((n) => n + 1);
   }
-  async function handleRevokeSession(token: string) {
-    const { error } = await authClient.revokeSession({ token });
-    if (error) {
-      toast.error('Unable to revoke this session.');
-      return;
-    }
-    toast.success('Session revoked.');
-    refreshSessions((n) => n + 1);
-  }
-
   async function handleSignOutEverywhere() {
     const { error } = await authClient.revokeSessions();
     if (error) {
@@ -218,7 +193,11 @@ export function DashboardSettings() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
-      <ProfileDetails user={user} refetch={refetch} />
+      {user ? (
+        <ProfileDetails key={user.email} user={user} refetch={refetch} />
+      ) : (
+        <Skeleton className="h-80" />
+      )}
       <div className="grid content-start gap-4">
         <section className="rounded-xl border border-border bg-background p-6 sm:p-7">
           <div className="flex items-center gap-3">
@@ -231,39 +210,23 @@ export function DashboardSettings() {
             </div>
           </div>
           <form className="mt-6 grid gap-4" onSubmit={handlePasswordSubmit}>
-            <Label>
-              Current password
-              <Input
-                className="mt-2 h-11"
-                name="currentPassword"
-                type="password"
-                autoComplete="current-password"
-                minLength={8}
-                required
-              />
-            </Label>
-            <Label>
-              New password
-              <Input
-                className="mt-2 h-11"
-                name="newPassword"
-                type="password"
-                autoComplete="new-password"
-                minLength={8}
-                required
-              />
-            </Label>
-            <Label>
-              Confirm new password
-              <Input
-                className="mt-2 h-11"
-                name="confirmPassword"
-                type="password"
-                autoComplete="new-password"
-                minLength={8}
-                required
-              />
-            </Label>
+            {[
+              ['currentPassword', 'Current password'],
+              ['newPassword', 'New password'],
+              ['confirmPassword', 'Confirm new password'],
+            ].map(([name, label]) => (
+              <Label key={name}>
+                {label}
+                <Input
+                  className="mt-2 h-11"
+                  name={name}
+                  type="password"
+                  autoComplete={name === 'currentPassword' ? 'current-password' : 'new-password'}
+                  minLength={8}
+                  required
+                />
+              </Label>
+            ))}
             <Button className="h-11 w-full" type="submit" loading={isChangingPassword}>
               {isChangingPassword ? 'Changing password…' : 'Change password'}
             </Button>
@@ -280,35 +243,7 @@ export function DashboardSettings() {
             </div>
           </div>
           <div className="mt-6 grid gap-3">
-            {sessions.length === 0 ? (
-              <div className="grid gap-3">
-                <Skeleton className="h-20 w-full" />
-                <Skeleton className="h-20 w-full" />
-              </div>
-            ) : (
-              sessions.map((item) => (
-                <div
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-court-wash p-4"
-                  key={item.id}
-                >
-                  <div>
-                    <p className="text-sm font-bold">{item.userAgent || 'Browser session'}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {item.ipAddress || 'IP unavailable'} · Expires{' '}
-                      {new Date(item.expiresAt).toLocaleDateString()}
-                    </p>
-                  </div>
-                  <AsyncButton
-                    variant="danger"
-                    size="sm"
-                    type="button"
-                    onClick={() => handleRevokeSession(item.token)}
-                  >
-                    Revoke
-                  </AsyncButton>
-                </div>
-              ))
-            )}
+            <SessionList key={sessionsRevision} />
             <AsyncButton
               variant="soft"
               className="h-11 w-full"

@@ -24,9 +24,7 @@ import { LogoutButton } from '@/components/auth/logout-button';
 import { Brand } from '@/components/landing/brand';
 import { Button } from '@/components/ui/button';
 
-function rolePath(role: unknown) {
-  return role === 'admin' || role === 'provider' ? role : 'player';
-}
+import { dashboardForRole } from '@/lib/auth-destination';
 
 export function DashboardLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const [collapsed, setCollapsed] = useState(false);
@@ -35,74 +33,27 @@ export function DashboardLayout({ children }: Readonly<{ children: React.ReactNo
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const user = session?.user;
-  const role = rolePath(user?.role);
+  const role = dashboardForRole(user?.role);
   const initials = user?.name?.trim().slice(0, 2).toUpperCase() || 'US';
   const currentView = searchParams.get('view');
-  const navItems =
-    role === 'admin'
-      ? [
-          {
-            label: 'Overview',
-            href: `/dashboard/${role}`,
-            icon: LayoutDashboard,
-          },
-          {
-            label: 'Interest Queue',
-            href: `/dashboard/${role}?view=queue`,
-            icon: ShieldCheck,
-          },
-          { label: 'User Management', href: `/dashboard/${role}?view=users`, icon: UsersRound },
-          { label: 'Courts', href: `/dashboard/${role}?view=courts`, icon: Store },
-          { label: 'Bookings', href: `/dashboard/${role}?view=bookings`, icon: CalendarDays },
-          { label: 'Payments', href: `/dashboard/${role}?view=payments`, icon: CreditCard },
-          { label: 'Reviews', href: `/dashboard/${role}?view=reviews`, icon: Star },
-          {
-            label: 'Settings',
-            href: `/dashboard/${role}?view=settings`,
-            icon: Settings2,
-          },
-        ]
-      : role === 'provider'
-        ? [
-            {
-              label: 'Overview',
-              href: `/dashboard/${role}`,
-              icon: LayoutDashboard,
-            },
-            { label: 'My Courts', href: `/dashboard/${role}?view=inventory`, icon: Store },
-            {
-              label: 'Bookings',
-              href: `/dashboard/${role}?view=bookings`,
-              icon: CalendarDays,
-            },
-            { label: 'Payments', href: `/dashboard/${role}?view=payments`, icon: CreditCard },
-            { label: 'Reviews', href: `/dashboard/${role}?view=reviews`, icon: Star },
-            {
-              label: 'Settings',
-              href: `/dashboard/${role}?view=settings`,
-              icon: Settings2,
-            },
-          ]
-        : [
-            {
-              label: 'Overview',
-              href: `/dashboard/${role}`,
-              icon: LayoutDashboard,
-            },
-            { label: 'Browse courts', href: '/courts', icon: Store },
-            {
-              label: 'Bookings',
-              href: `/dashboard/${role}?view=bookings`,
-              icon: CalendarDays,
-            },
-            { label: 'Payments', href: `/dashboard/${role}?view=payments`, icon: CreditCard },
-            { label: 'Reviews', href: `/dashboard/${role}?view=reviews`, icon: Star },
-            {
-              label: 'Settings',
-              href: `/dashboard/${role}?view=settings`,
-              icon: Settings2,
-            },
-          ];
+  const home = '/dashboard/' + role;
+  const roleLinks = {
+    admin: [
+      { label: 'Interest Queue', view: 'queue', icon: ShieldCheck },
+      { label: 'User Management', view: 'users', icon: UsersRound },
+      { label: 'Courts', view: 'courts', icon: Store },
+    ],
+    provider: [{ label: 'My Courts', view: 'inventory', icon: Store }],
+    player: [{ label: 'Browse courts', view: 'browse', icon: Store }],
+  };
+  const navItems = [
+    { label: 'Overview', view: '', icon: LayoutDashboard },
+    ...roleLinks[role],
+    { label: 'Bookings', view: 'bookings', icon: CalendarDays },
+    { label: 'Payments', view: 'payments', icon: CreditCard },
+    { label: 'Reviews', view: 'reviews', icon: Star },
+    { label: 'Settings', view: 'settings', icon: Settings2 },
+  ];
 
   return (
     <div className="min-h-screen bg-court-wash text-foreground">
@@ -148,27 +99,26 @@ export function DashboardLayout({ children }: Readonly<{ children: React.ReactNo
             {collapsed ? '' : 'Workspace'}
           </p>
           <nav className="grid gap-1" aria-label="Dashboard navigation">
-            {navItems.map(({ label, href, icon: Icon }) =>
-              (() => {
-                const hrefView = href.includes('?view=')
-                  ? new URLSearchParams(href.split('?')[1]).get('view')
-                  : null;
-                const active = hrefView
-                  ? currentView === hrefView
-                  : !currentView && pathname === href;
-                return (
-                  <Link
-                    className={`${collapsed ? 'lg:justify-center lg:px-0' : ''} ${active ? 'bg-secondary text-foreground' : 'text-muted-foreground'} flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition hover:bg-secondary hover:text-foreground`}
-                    href={href}
-                    key={label}
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    <Icon size={17} />
-                    <span className={collapsed ? 'lg:hidden' : ''}>{label}</span>
-                  </Link>
-                );
-              })(),
-            )}
+            {navItems.map(({ label, view, icon: Icon }) => {
+              const href = view === 'browse' ? '/courts' : view ? home + '?view=' + view : home;
+              const active =
+                view === 'browse'
+                  ? pathname === href
+                  : pathname === home && (currentView ?? '') === view;
+              return (
+                <Link
+                  className={`${collapsed ? 'lg:justify-center lg:px-0' : ''} ${active ? 'bg-secondary text-foreground' : 'text-muted-foreground'} flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition hover:bg-secondary hover:text-foreground`}
+                  href={href}
+                  key={label}
+                  aria-label={label}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <Icon size={17} />
+                  <span className={collapsed ? 'lg:hidden' : ''}>{label}</span>
+                </Link>
+              );
+            })}
           </nav>
         </div>
         <div className="border-t border-border p-3 flex flex-col justify-between">

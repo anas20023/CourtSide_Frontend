@@ -9,7 +9,7 @@ import {
   initiatePayment,
   money,
   paymentError,
-  paymentState,
+  checkoutMatches,
   type PaymentStatusResponse,
 } from '@/lib/payments';
 
@@ -101,16 +101,7 @@ export function Billing({
     try {
       const latest = await check();
       if (!latest || controller.signal.aborted) return;
-      const now = Date.now();
-      if (
-        latest.bookingId !== bookingId ||
-        latest.amountMinor !== payment.amountMinor ||
-        latest.currency !== payment.currency ||
-        !['ready', 'failed', 'cancelled', 'resume'].includes(paymentState(latest, now)) ||
-        paymentState(latest, now) !== paymentState(payment, now) ||
-        latest.attempts[0]?.createdAt !== payment.attempts[0]?.createdAt ||
-        !(Date.parse(startsAt) > now)
-      ) {
+      if (!checkoutMatches(payment, latest, startsAt, Date.now())) {
         setError('Your booking changed. Check its status before continuing.');
         return;
       }

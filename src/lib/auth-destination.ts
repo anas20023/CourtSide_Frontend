@@ -1,3 +1,7 @@
+export function dashboardForRole(role: unknown) {
+  return role === 'admin' || role === 'provider' || role === 'player' ? role : 'player';
+}
+
 // Only carry known CourtSide destinations between authentication screens.
 export function authDestination(params: Pick<URLSearchParams, 'get'>) {
   const court = params.get('court');

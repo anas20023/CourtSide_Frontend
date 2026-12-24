@@ -1,3 +1,7 @@
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 import { connection } from 'next/server';
 import Link from 'next/link';
 import { Suspense } from 'react';
@@ -17,11 +21,6 @@ type SearchParams = Promise<{
   page?: string;
 }>;
 
-function queryString(values: Record<string, string>) {
-  const params = new URLSearchParams(values);
-  return `?${params.toString()}`;
-}
-
 async function CourtsResults({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const q = String(params.q ?? '').trim();
@@ -30,18 +29,12 @@ async function CourtsResults({ searchParams }: { searchParams: SearchParams }) {
   const sort = params.sort ?? 'recommended';
   await connection();
   const { day, today } = bookingDay(params.date);
-  const result = await browseCourts({
-    date: day,
-    q,
-    area,
-    max,
-    sort,
-    page: String(params.page ?? 1),
-  });
+  const filters = { date: day, q, area, max, sort };
+  const result = await browseCourts({ ...filters, page: String(params.page ?? 1) });
   if (!result) throw new Error('Court listings unavailable');
   const { areas, items: visibleCourts, totalPages, page: safePage, total } = result;
   const buildPageUrl = (page: number) =>
-    queryString({ date: day, q, area, max, sort, page: String(page) });
+    '?' + new URLSearchParams({ ...filters, page: String(page) });
   return (
     <>
       <Navbar />
@@ -66,76 +59,64 @@ async function CourtsResults({ searchParams }: { searchParams: SearchParams }) {
           <BookingDate day={day} today={today} />
         </section>
         <section className="grid gap-8 pb-28 lg:grid-cols-[250px_minmax(0,1fr)]">
-          <form className="h-fit rounded-2xl border border-border p-5" method="get">
+          <form
+            className="grid h-fit gap-4 rounded-2xl border p-5"
+            method="get"
+            key={new URLSearchParams(filters).toString()}
+          >
             <input type="hidden" name="date" value={day} />
-            <div className="mb-5 flex items-center gap-2 text-sm font-bold">
-              <SlidersHorizontal size={17} /> Filter courts
+            <div className="flex items-center gap-2 text-sm font-bold">
+              <SlidersHorizontal size={17} />
+              Filter courts
             </div>
-            <label className="grid gap-2 text-xs font-bold" htmlFor="q">
+            <Label className="grid gap-2 text-xs font-bold">
               Search
-              <input
-                className="h-11 rounded-lg border border-border px-3 font-normal outline-none focus:border-brand focus:ring-4 focus:ring-brand/15"
-                id="q"
+              <Input
                 name="q"
+                className="h-11 font-normal"
                 defaultValue={q}
                 placeholder="Court or area"
               />
-            </label>
-            <label className="mt-4 grid gap-2 text-xs font-bold" htmlFor="area">
+            </Label>
+            <Label className="grid gap-2 text-xs font-bold">
               Area
-              <select
-                className="h-11 rounded-lg border border-border bg-white px-3 font-normal outline-none focus:border-brand focus:ring-4 focus:ring-brand/15"
-                id="area"
-                name="area"
-                defaultValue={area}
-              >
+              <Select name="area" defaultValue={area} className="h-11 bg-white font-normal">
                 <option value="all">All areas</option>
                 {areas.map((item) => (
-                  <option value={item} key={item}>
+                  <option key={item} value={item}>
                     {item}
                   </option>
                 ))}
-              </select>
-            </label>
-            <label className="mt-4 grid gap-2 text-xs font-bold" htmlFor="max">
+              </Select>
+            </Label>
+            <Label className="grid gap-2 text-xs font-bold">
               Maximum price
-              <select
-                className="h-11 rounded-lg border border-border bg-white px-3 font-normal outline-none focus:border-brand focus:ring-4 focus:ring-brand/15"
-                id="max"
-                name="max"
-                defaultValue={max}
-              >
+              <Select name="max" defaultValue={max} className="h-11 bg-white font-normal">
                 <option value="all">Any price</option>
-                <option value="800">Up to ৳800</option>
-                <option value="900">Up to ৳900</option>
-                <option value="1000">Up to ৳1,000</option>
-              </select>
-            </label>
-            <label className="mt-4 grid gap-2 text-xs font-bold" htmlFor="sort">
+                {[800, 900, 1000].map((price) => (
+                  <option value={price} key={price}>
+                    Up to ৳{price.toLocaleString('en-BD')}
+                  </option>
+                ))}
+              </Select>
+            </Label>
+            <Label className="grid gap-2 text-xs font-bold">
               Sort by
-              <select
-                className="h-11 rounded-lg border border-border bg-white px-3 font-normal outline-none focus:border-brand focus:ring-4 focus:ring-brand/15"
-                id="sort"
-                name="sort"
-                defaultValue={sort}
-              >
+              <Select name="sort" defaultValue={sort} className="h-11 bg-white font-normal">
                 <option value="recommended">Recommended</option>
                 <option value="price-low">Price: low to high</option>
                 <option value="price-high">Price: high to low</option>
-              </select>
-            </label>
-            <button
-              className="mt-5 h-11 w-full rounded-full bg-primary text-sm font-bold text-primary-foreground transition hover:bg-primary-hover"
-              type="submit"
-            >
+              </Select>
+            </Label>
+            <Button type="submit" className="h-11">
               Apply filters
-            </button>
+            </Button>
           </form>
           <div>
             <div className="grid items-start gap-5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-              {visibleCourts.map((court) => {
-                return <CourtCard key={court.id} court={court} />;
-              })}
+              {visibleCourts.map((court) => (
+                <CourtCard key={court.id} court={court} />
+              ))}
             </div>
             {visibleCourts.length === 0 && (
               <div className="rounded-2xl border border-dashed border-border p-10 text-center">

@@ -1,5 +1,4 @@
 import courts from '../../data/courts.json';
-import slots from '../../data/slots.json';
 import { cacheLife } from 'next/cache';
 
 export type Court = {
@@ -18,7 +17,6 @@ export type Review = {
   rating: number;
   createdAt: string;
 };
-export type Slot = (typeof slots)[number];
 
 export async function getCourts(): Promise<Court[]> {
   'use cache';
@@ -61,9 +59,4 @@ export async function getReviews(): Promise<Review[]> {
   } catch {
     return [];
   }
-}
-export async function getSlots() {
-  'use cache';
-  cacheLife('minutes');
-  return slots;
 }

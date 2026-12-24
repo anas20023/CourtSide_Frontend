@@ -1,5 +1,6 @@
 'use client';
 
+import { Pagination } from '@/components/ui/pagination';
 import { useEffect, useState } from 'react';
 import { Star, Eye, EyeOff } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
@@ -127,21 +128,7 @@ export function ReviewsPanel({ admin }: { admin: boolean }) {
               </article>
             ))}
           </div>
-          {data.total > 10 && (
-            <div className="mt-5 flex items-center justify-end gap-3 text-sm">
-              <Button variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-                Previous
-              </Button>
-              {page} / {Math.ceil(data.total / 10)}
-              <Button
-                variant="secondary"
-                disabled={page * 10 >= data.total}
-                onClick={() => setPage(page + 1)}
-              >
-                Next
-              </Button>
-            </div>
-          )}
+          <Pagination page={page} totalPages={Math.ceil(data.total / 10)} onChange={setPage} />
         </>
       )}
     </section>

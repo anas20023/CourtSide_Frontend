@@ -145,6 +145,28 @@ export function paymentState(
   if (p.status === 'FAILED' || attempt === 'FAILED') return 'failed';
   return 'ready';
 }
+export function canPay(state: ReturnType<typeof paymentState>) {
+  return ['ready', 'resume', 'cancelled', 'failed'].includes(state);
+}
+
+export function checkoutMatches(
+  previous: PaymentStatusResponse,
+  latest: PaymentStatusResponse,
+  startsAt: string,
+  now: number,
+) {
+  const state = paymentState(latest, now);
+  return (
+    latest.bookingId === previous.bookingId &&
+    latest.amountMinor === previous.amountMinor &&
+    latest.currency === previous.currency &&
+    canPay(state) &&
+    state === paymentState(previous, now) &&
+    latest.attempts[0]?.createdAt === previous.attempts[0]?.createdAt &&
+    Date.parse(startsAt) > now
+  );
+}
+
 export function managementAction(status: BookingStatus, payment?: PaymentStatus) {
   if (payment !== 'PAID') return null;
   if (status === 'PAID') return 'APPROVED';

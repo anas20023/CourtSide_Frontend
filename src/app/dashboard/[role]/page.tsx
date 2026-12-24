@@ -13,7 +13,11 @@ import { BookingPanel } from '@/components/dashboard/booking-panel';
 import { ProviderInventoryPanel } from '@/components/dashboard/provider-inventory-panel';
 import { Skeleton } from '@/components/ui/skeleton';
 
-const roles = new Set(['player', 'provider', 'admin']);
+const workspaces = {
+  player: 'Player workspace',
+  provider: 'Provider workspace',
+  admin: 'Admin workspace',
+};
 
 async function DashboardContent({
   params,
@@ -24,7 +28,22 @@ async function DashboardContent({
 }) {
   const { role } = await params;
   const { view } = await searchParams;
-  if (!roles.has(role)) notFound();
+  if (role !== 'player' && role !== 'provider' && role !== 'admin') notFound();
+
+  if (view === 'bookings' || view === 'payments') {
+    const payments = view === 'payments';
+    const title = payments ? 'Payments' : 'Bookings';
+    const scope = { player: 'your account', provider: 'your courts', admin: 'all courts' };
+    return (
+      <DashboardShell
+        eyebrow={workspaces[role]}
+        title={title}
+        description={'Current and past ' + view + ' for ' + scope[role]}
+      >
+        <BookingPanel key={view} role={role} paymentsOnly={payments} />
+      </DashboardShell>
+    );
+  }
 
   if (view === 'reviews')
     return (
@@ -74,26 +93,6 @@ async function DashboardContent({
           <AdminCourtsPanel />
         </DashboardShell>
       );
-    if (view === 'bookings')
-      return (
-        <DashboardShell
-          eyebrow="Admin workspace"
-          title="Booking management"
-          description="All courts · Current and past bookings"
-        >
-          <BookingPanel role="admin" />
-        </DashboardShell>
-      );
-    if (view === 'payments')
-      return (
-        <DashboardShell
-          eyebrow="Admin workspace"
-          title="Payment management"
-          description="All courts · Current and past payments"
-        >
-          <BookingPanel role="admin" paymentsOnly />
-        </DashboardShell>
-      );
     if (view === 'queue') return <InterestQueue />;
     return <AdminDashboard />;
   }
@@ -108,49 +107,9 @@ async function DashboardContent({
           <ProviderInventoryPanel />
         </DashboardShell>
       );
-    if (view === 'bookings')
-      return (
-        <DashboardShell
-          eyebrow="Provider workspace"
-          title="Bookings"
-          description="Current and past reservations on your courts"
-        >
-          <BookingPanel role="provider" />
-        </DashboardShell>
-      );
-    if (view === 'payments')
-      return (
-        <DashboardShell
-          eyebrow="Provider workspace"
-          title="Payments"
-          description="Current and past payments on your courts"
-        >
-          <BookingPanel role="provider" paymentsOnly />
-        </DashboardShell>
-      );
     return <ProviderDashboard />;
   }
-  if (view === 'bookings')
-    return (
-      <DashboardShell
-        eyebrow="Player workspace"
-        title="Your bookings"
-        description="Current and past reservations"
-      >
-        <BookingPanel key="bookings" role="player" />
-      </DashboardShell>
-    );
   if (view === 'history') redirect('/dashboard/player?view=bookings#booking-history');
-  if (view === 'payments')
-    return (
-      <DashboardShell
-        eyebrow="Player workspace"
-        title="Payments"
-        description="Current and past court payments"
-      >
-        <BookingPanel key="paymentsOnly" role="player" paymentsOnly />
-      </DashboardShell>
-    );
   return <PlayerDashboard />;
 }
 

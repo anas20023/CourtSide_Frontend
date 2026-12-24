@@ -5,7 +5,7 @@ import { Ellipsis, Pencil, Eye, EyeOff, Trash2, Plus, RefreshCw } from 'lucide-r
 import toast from 'react-hot-toast';
 import { apiFetch } from '@/lib/api';
 import { Button } from '@/components/ui/button';
-import { AsyncButton } from '@/components/ui/async-button';
+import { Pagination } from '@/components/ui/pagination';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import {
   DropdownMenu,
@@ -50,58 +50,59 @@ type Page = { items: Court[]; meta: { page: number; total: number; totalPages: n
 export function ProviderInventoryPanel() {
   const [data, setData] = useState<Page | null>(null);
   const [page, setPage] = useState(1);
-  const [loadedPage, setLoadedPage] = useState(0);
-  const loading = loadedPage !== page;
   const [editor, setEditor] = useState<Court | 'new' | null>(null);
-  const [visibility, setVisibility] = useState<Court | null>(null);
+  const [action, setAction] = useState<{ court: Court; kind: 'delete' | 'visibility' }>();
   const [pending, setPending] = useState(false);
-  const [deleteCourt, setDeleteCourt] = useState<Court | null>(null);
+  const [revision, refresh] = useState(0);
+  const [error, setError] = useState('');
+  const loading = !error && data?.meta.page !== page;
 
-  const path = '/courts/mine?page=' + page + '&pageSize=10';
-  async function load() {
-    try {
-      setData(await apiFetch<Page>(path));
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Unable to load your courts.');
-    }
-  }
   useEffect(() => {
     const controller = new AbortController();
-    apiFetch<Page>(path, { signal: controller.signal })
-      .then(setData)
-      .catch((error) => {
-        if (!controller.signal.aborted)
-          toast.error(error instanceof Error ? error.message : 'Unable to load your courts.');
+    const { signal } = controller;
+    apiFetch<Page>('/courts/mine?page=' + page + '&pageSize=10', { signal })
+      .then((result) => {
+        if (signal.aborted) return;
+        if (!result.items.length && page > 1) setPage(Math.max(1, result.meta.totalPages));
+        else setData(result);
       })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoadedPage(page);
+      .catch((error) => {
+        if (!signal.aborted) setError(error.message || 'Unable to load courts.');
       });
     return () => controller.abort();
-  }, [page, path]);
+  }, [page, revision]);
 
-  async function toggle(court: Court) {
+  function reload() {
+    setError('');
+    setData(null);
+    refresh((n) => n + 1);
+  }
+
+  const deleting = action?.kind === 'delete';
+  const label = deleting ? 'Delete court' : action?.court.isActive ? 'Unpublish' : 'Publish';
+  async function confirm() {
+    if (!action || pending) return;
+    setPending(true);
+    const { court } = action;
     try {
-      await apiFetch(`/courts/${court.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ isActive: !court.isActive }),
-      });
-      toast.success(court.isActive ? 'Court unpublished.' : 'Court published.');
-      await load();
+      await apiFetch(
+        '/courts/' + court.id,
+        deleting
+          ? { method: 'DELETE' }
+          : { method: 'PATCH', body: JSON.stringify({ isActive: !court.isActive }) },
+      );
+      toast.success(
+        deleting ? 'Court deleted.' : court.isActive ? 'Court unpublished.' : 'Court published.',
+      );
+      setAction(undefined);
+      reload();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Unable to update court.');
+    } finally {
+      setPending(false);
     }
   }
-  async function remove() {
-    if (!deleteCourt) return;
-    try {
-      await apiFetch(`/courts/${deleteCourt.id}`, { method: 'DELETE' });
-      toast.success('Court deleted.');
-      setDeleteCourt(null);
-      await load();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Unable to delete court.');
-    }
-  }
+
   return (
     <>
       <article className="rounded-xl border border-border bg-background p-3 sm:p-4">
@@ -114,14 +115,15 @@ export function ProviderInventoryPanel() {
             <span className="font-mono text-xs text-muted-foreground">
               Total: {data?.meta.total ?? 0}
             </span>
-            <AsyncButton
+            <Button
               size="sm"
               variant="secondary"
-              onClick={() => load()}
+              disabled={loading}
+              onClick={reload}
               aria-label="Refresh courts"
             >
               <RefreshCw size={15} />
-            </AsyncButton>
+            </Button>
             <Button size="sm" onClick={() => setEditor('new')}>
               <Plus size={15} />
               Add court
@@ -140,7 +142,13 @@ export function ProviderInventoryPanel() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {loading ? (
+              {error ? (
+                <TableRow>
+                  <TableCell colSpan={5}>
+                    <p role="alert">{error}</p>
+                  </TableCell>
+                </TableRow>
+              ) : loading ? (
                 Array.from({ length: 4 }, (_, index) => (
                   <TableRow key={index}>
                     <TableCell colSpan={5}>
@@ -184,7 +192,9 @@ export function ProviderInventoryPanel() {
                                 <Pencil />
                                 Edit court
                               </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => setVisibility(court)}>
+                              <DropdownMenuItem
+                                onClick={() => setAction({ court, kind: 'visibility' })}
+                              >
                                 {court.isActive ? <EyeOff /> : <Eye />}
                                 {court.isActive ? 'Unpublish' : 'Publish'}
                               </DropdownMenuItem>
@@ -193,7 +203,7 @@ export function ProviderInventoryPanel() {
                             <DropdownMenuGroup>
                               <DropdownMenuItem
                                 variant="destructive"
-                                onClick={() => setDeleteCourt(court)}
+                                onClick={() => setAction({ court, kind: 'delete' })}
                               >
                                 <Trash2 />
                                 Delete court
@@ -209,30 +219,8 @@ export function ProviderInventoryPanel() {
             </TableBody>
           </Table>
         </div>
-        {!loading && data && data.meta.totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-border px-3 py-3 text-xs text-muted-foreground">
-            <span>
-              Page {data.meta.page} of {data.meta.totalPages}
-            </span>
-            <div className="flex gap-2">
-              <Button
-                size="sm"
-                variant="secondary"
-                disabled={page <= 1}
-                onClick={() => setPage((value) => value - 1)}
-              >
-                Previous
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                disabled={page >= data.meta.totalPages}
-                onClick={() => setPage((value) => value + 1)}
-              >
-                Next
-              </Button>
-            </div>
-          </div>
+        {!loading && data && (
+          <Pagination page={page} totalPages={data.meta.totalPages} onChange={setPage} />
         )}
       </article>
       {editor && (
@@ -241,46 +229,30 @@ export function ProviderInventoryPanel() {
           onClose={() => setEditor(null)}
           onPublished={() => {
             setEditor(null);
-            if (editor !== 'new' || page === 1) void load();
+            if (editor !== 'new' || page === 1) reload();
             else setPage(1);
           }}
         />
       )}
-      <ConfirmDialog
-        open={!!visibility}
-        title={visibility?.isActive ? 'Unpublish court?' : 'Publish court?'}
-        description={
-          (visibility?.name ?? '') +
-          (visibility?.isActive
-            ? ' will be hidden from players.'
-            : ' will appear in the public court list.')
-        }
-        confirmLabel={visibility?.isActive ? 'Unpublish' : 'Publish'}
-        variant="default"
-        pending={pending}
-        onClose={() => setVisibility(null)}
-        onConfirm={() => {
-          if (visibility) {
-            setPending(true);
-            void toggle(visibility).finally(() => {
-              setPending(false);
-              setVisibility(null);
-            });
+      {action && (
+        <ConfirmDialog
+          open
+          title={label + '?'}
+          description={
+            action.court.name +
+            (deleting
+              ? ' and its slots will be permanently removed.'
+              : action.court.isActive
+                ? ' will be hidden from players.'
+                : ' will appear in the public court list.')
           }
-        }}
-      />
-      <ConfirmDialog
-        pending={pending}
-        open={deleteCourt !== null}
-        title="Delete this court?"
-        description="This permanently removes the court and its available slots."
-        confirmLabel="Delete court"
-        onClose={() => setDeleteCourt(null)}
-        onConfirm={() => {
-          setPending(true);
-          void remove().finally(() => setPending(false));
-        }}
-      />
+          confirmLabel={label}
+          variant={deleting ? 'danger' : 'default'}
+          pending={pending}
+          onClose={() => setAction(undefined)}
+          onConfirm={confirm}
+        />
+      )}
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  checkoutMatches,
   gatewayUrl,
   managementAction,
   money,
@@ -74,4 +75,33 @@ test('provider actions require both the correct booking state and verified payme
   assert.equal(managementAction('PAID', 'PAID'), 'APPROVED');
   assert.equal(managementAction('APPROVED', 'PAID'), 'COMPLETED');
   assert.equal(managementAction('APPROVED', 'REFUNDED'), null);
+});
+
+test('checkout requires the same payable booking, quote and attempt before the slot starts', () => {
+  const now = Date.parse('2026-12-24T08:00:00Z');
+  const start = '2026-12-24T09:00:00Z';
+  const record: PaymentStatusResponse = {
+    bookingId: 'booking',
+    amountMinor: 90000,
+    currency: 'BDT',
+    paidAt: null,
+    status: 'PENDING',
+    createdAt: new Date(now).toISOString(),
+    booking: { status: 'PENDING', holdExpiresAt: new Date(now + 60000).toISOString() },
+    attempts: [{ status: 'PENDING', createdAt: new Date(now).toISOString() }],
+  };
+  assert(checkoutMatches(record, record, start, now));
+  const changes: Partial<PaymentStatusResponse>[] = [
+    { bookingId: 'different' },
+    { currency: 'USD' },
+    { amountMinor: 120000 },
+    { status: 'PAID' },
+    { attempts: [{ status: 'REVIEW', createdAt: record.createdAt }] },
+    { attempts: [{ status: 'PENDING', createdAt: new Date(now + 1000).toISOString() }] },
+  ];
+  for (const change of changes)
+    assert(!checkoutMatches(record, { ...record, ...change }, start, now));
+  assert(!checkoutMatches(record, record, start, now + 60000));
+  assert(!checkoutMatches(record, record, new Date(now).toISOString(), now));
+  assert(!checkoutMatches(record, record, 'invalid', now));
 });

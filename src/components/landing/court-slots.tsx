@@ -69,10 +69,19 @@ export function CourtSlots({ court, initialTime }: { court: PublicCourt; initial
     if (slot.status === 'in-progress' || Date.parse(slot.startsAt) <= now) return 'In progress';
     return null;
   }
-  const upcoming = slots.filter((slot) => !status(slot));
+  const scheduleRows = slots.map((slot) => ({ slot, label: status(slot) }));
+  const available = scheduleRows.filter((row) => !row.label).length;
   const keys = useRef(new Map<string, string>());
   const amount = (slot: PublicSlot) =>
     money({ amountMinor: slot.priceMinor, currency: court.currency });
+  function chooseSlot(slot: PublicSlot) {
+    setError('');
+    const request = court.date + ':' + slot.id;
+    const key = keys.current.get(request) ?? crypto.randomUUID();
+    keys.current.set(request, key);
+    select({ slot, key });
+  }
+
   async function book() {
     if (!selection || busy) return;
     const { slot, key } = selection;
@@ -115,7 +124,7 @@ export function CourtSlots({ court, initialTime }: { court: PublicCourt; initial
   return (
     <section aria-label={'Schedule for ' + court.name} className="mt-4 border-t pt-3">
       <div className="flex flex-wrap items-center justify-between gap-1 text-sm">
-        <strong>Schedule · {upcoming.length} available</strong>
+        <strong>Schedule · {available} available</strong>
         <span className="text-xs text-muted-foreground">Dhaka time</span>
       </div>
       {slots.length === 0 ? (
@@ -123,7 +132,7 @@ export function CourtSlots({ court, initialTime }: { court: PublicCourt; initial
       ) : (
         <>
           <ul className="mt-1 divide-y">
-            {(expanded ? slots : slots.slice(0, 3)).map((slot) => {
+            {(expanded ? scheduleRows : scheduleRows.slice(0, 3)).map(({ slot, label }) => {
               const { day, hours } = schedule(slot);
               return (
                 <li
@@ -135,9 +144,9 @@ export function CourtSlots({ court, initialTime }: { court: PublicCourt; initial
                     <strong>{hours}</strong>
                   </div>
                   <span className="font-semibold">{amount(slot)}</span>
-                  {status(slot) ? (
+                  {label ? (
                     <span className="rounded-md bg-secondary px-3 py-2 text-xs font-medium text-muted-foreground">
-                      {status(slot)}
+                      {label}
                     </span>
                   ) : isPending ? (
                     <Skeleton className="h-9 w-16" />
@@ -152,13 +161,7 @@ export function CourtSlots({ court, initialTime }: { court: PublicCourt; initial
                     <Button
                       size="sm"
                       aria-label={`Book ${court.name} on ${day} at ${hours} for ${amount(slot)}`}
-                      onClick={() => {
-                        setError('');
-                        const request = court.date + ':' + slot.id;
-                        const key = keys.current.get(request) ?? crypto.randomUUID();
-                        keys.current.set(request, key);
-                        select({ slot, key });
-                      }}
+                      onClick={() => chooseSlot(slot)}
                     >
                       Book
                     </Button>
@@ -178,7 +181,7 @@ export function CourtSlots({ court, initialTime }: { court: PublicCourt; initial
               {expanded ? 'Show fewer slots' : `Show all ${slots.length} slots`}
             </Button>
           )}
-          {upcoming.length > 0 && session && !player && (
+          {available > 0 && session && !player && (
             <p className="text-xs text-muted-foreground">Bookings require a player account.</p>
           )}
         </>

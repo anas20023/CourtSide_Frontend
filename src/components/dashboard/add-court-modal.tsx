@@ -6,6 +6,8 @@ import { ImagePlus, X } from 'lucide-react';
 import MDEditor, { commands } from '@uiw/react-md-editor';
 import '@uiw/react-md-editor/markdown-editor.css';
 import toast from 'react-hot-toast';
+import { changedSlots } from '@/lib/court-schedule';
+import { CourtSlotFields } from './court-slot-fields';
 import { apiFetch } from '@/lib/api';
 import { uploadToImageKit } from '@/lib/imagekit';
 import { Button } from '@/components/ui/button';
@@ -37,7 +39,7 @@ function Photo({ file, remove }: { file: File | SavedPhoto; remove: () => void }
   const preview = file instanceof File ? src : file.url;
   const name = file instanceof File ? file.name : file.alt || 'Venue photo';
   return (
-    <div className="relative aspect-[4/3] overflow-hidden rounded-md border bg-secondary">
+    <div className="relative aspect-4/3 overflow-hidden rounded-md border bg-secondary">
       {preview && <Image src={preview} alt={name} unoptimized fill className="object-cover" />}
       <Button
         type="button"
@@ -67,7 +69,6 @@ export function AddCourtModal({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [drafts, setDrafts] = useState<number[]>(court ? [] : [0]);
-  const nextDraft = useRef(1);
   const rows = [
     ...(court?.slots ?? []).map((slot) => ({ key: slot.id, slot })),
     ...drafts.map((id) => ({ key: 'draft-' + id, slot: undefined })),
@@ -87,44 +88,12 @@ export function AddCourtModal({
     event.preventDefault();
     if (busy) return;
     const form = new FormData(event.currentTarget);
-    const slots = [];
-    const priceMinor = Math.round(Number(form.get('price')) * 100);
-    const times = [];
-    for (const [index, { key, slot }] of rows.entries()) {
-      const start = String(form.get('start-' + key));
-      const end = String(form.get('end-' + key));
-      const price = form.get('price-' + key);
-      const amount = price ? Math.round(Number(price) * 100) : priceMinor;
-      const startsAt = start,
-        endsAt = end,
-        isActive = form.has('active-' + key);
-      if (endsAt <= startsAt) return setError('Slot ' + (index + 1) + ' must end after it starts.');
-      times.push({ startsAt, endsAt, number: index + 1 });
-      if (
-        slot &&
-        start === slot.startsAt &&
-        end === slot.endsAt &&
-        amount === slot.priceMinor &&
-        slot.isActive === isActive
-      )
-        continue;
-      slots.push({ id: slot?.id, startsAt, endsAt, isActive, priceMinor: amount });
-    }
-    times.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-    for (let i = 1; i < times.length; i++) {
-      if (times[i].startsAt < times[i - 1].endsAt)
-        return setError(
-          'Slots ' +
-            times[i - 1].number +
-            ' and ' +
-            times[i].number +
-            ' overlap. Change their times.',
-        );
-    }
     if (description.length > 5000) return setError('Shorten the description to 5,000 characters.');
     setBusy(true);
     setError('');
     try {
+      const priceMinor = Math.round(Number(form.get('price')) * 100);
+      const slots = changedSlots(form, rows, priceMinor);
       const images = [];
       for (const file of photos) {
         if (!(file instanceof File)) {
@@ -167,9 +136,7 @@ export function AddCourtModal({
       busy={busy}
       title={court ? 'Edit court or turf' : 'Add a court or turf'}
       description={court ? court.name : 'Set the venue details, available times and prices.'}
-      onClose={() => {
-        if (!busy) onClose();
-      }}
+      onClose={onClose}
     >
       <form onSubmit={submit} aria-busy={busy}>
         <fieldset
@@ -221,102 +188,13 @@ export function AddCourtModal({
               required
             />
           </Label>
-          <section
-            className="col-span-full flex min-w-0 flex-col gap-3"
-            aria-labelledby="slots-heading"
-          >
-            <div>
-              <h3 id="slots-heading" className="font-semibold">
-                Daily slots · Dhaka time
-              </h3>
-              <p className="text-xs text-muted-foreground">
-                Leave a slot price blank to use the base price for a new slot.
-              </p>
-            </div>
-            {rows.map(({ key, slot }, i) => (
-              <fieldset
-                key={key}
-
-                className="min-w-0 rounded-md border px-3 pb-3"
-              >
-                <legend className="px-1 text-sm font-medium">
-                  Slot {i + 1}
-                  {slot?._count.bookings ? ' · Time locked by booking history' : ''}
-                </legend>
-                <div className="grid min-w-0 grid-cols-1 gap-3 pt-2 sm:grid-cols-2">
-                  <Label>
-                    Starts
-                    <Input
-                      type="time"
-                      readOnly={!!slot?._count.bookings}
-                      required
-                      name={'start-' + key}
-                      defaultValue={slot ? slot.startsAt : undefined}
-                    />
-                  </Label>
-                  <Label>
-                    Ends
-                    <Input
-                      type="time"
-                      readOnly={!!slot?._count.bookings}
-                      required
-                      name={'end-' + key}
-                      defaultValue={slot ? slot.endsAt : undefined}
-                    />
-                  </Label>
-                  <Label>
-                    Price (BDT)
-                    <Input
-                      type="number"
-                      name={'price-' + key}
-                      defaultValue={slot ? slot.priceMinor / 100 : undefined}
-                      required={!!slot}
-                      min="0"
-                      step="0.01"
-                      max="1000000"
-                      placeholder="Base price"
-                    />
-                  </Label>
-                  <Label className="flex items-center gap-2 self-end py-2">
-                    <Input
-                      className="size-4 p-0 accent-brand"
-                      type="checkbox"
-                      name={'active-' + key}
-                      defaultChecked={slot?.isActive ?? true}
-                    />
-                    Published
-                  </Label>
-                  {!slot && (court || drafts.length > 1) && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      className="self-end justify-self-end"
-                      variant="ghost"
-                      aria-label={'Remove slot ' + (i + 1)}
-                      onClick={() => {
-                        setDrafts(drafts.filter((id) => 'draft-' + id !== key));
-                        setError('');
-                      }}
-                    >
-                      Remove slot
-                    </Button>
-                  )}
-                </div>
-              </fieldset>
-            ))}
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              className="self-start"
-              onClick={() => {
-                setDrafts([...drafts, nextDraft.current++]);
-                setError('');
-              }}
-            >
-              Add slot
-            </Button>
-          </section>
+          <CourtSlotFields
+            rows={rows}
+            drafts={drafts}
+            editing={!!court}
+            setDrafts={setDrafts}
+            clearError={() => setError('')}
+          />
           <div className="col-span-full min-w-0" data-color-mode="light">
             <div className="mb-2 flex items-center justify-between">
               <Label htmlFor="venue-description">Description</Label>
@@ -324,7 +202,7 @@ export function AddCourtModal({
                 {description.length}/5000
               </span>
             </div>
-            <div className="overflow-hidden rounded-md border border-input focus-within:border-ring [&_.w-md-editor]:shadow-none [&_.w-md-editor-toolbar_button]:!size-9">
+            <div className="overflow-hidden rounded-md border border-input focus-within:border-ring [&_.w-md-editor]:shadow-none [&_.w-md-editor-toolbar_button]:size-9!">
               <MDEditor
                 value={description}
                 onChange={(v) => setDescription(v ?? '')}
